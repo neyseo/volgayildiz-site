@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kas Meridyen Organ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm clinical reference; few words, the body does the talking
+   IDEA: an anatomist's écorché on a turntable, muscles laid on the form from origin to insertion
+   PICTURE: rotatable 3D figure whose fibred muscle sheets carry the chart's meridian colours
+   COLOUR and TYPE: black stage, the chart's 14 meridian colours as the only hues; Instrument Sans
+   LAYOUT: stage left at full height, reference panel right; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#151517);--panel:light-dark(#fff,#1b1b1e);--ink:light-dark(#18181b,#ececee);--mute:light-dark(#66666e,#9b9ba4);--line:light-dark(#e4e3df,#2c2c31);--chip:light-dark(#f0efeb,#26262b);--stage:#0f1012}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 540px;height:100dvh}
+.stage{position:relative;background:radial-gradient(ellipse at 50% 40%,#23252b 0%,var(--stage) 70%);overflow:hidden;touch-action:none;user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.bar{position:absolute;left:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.bar>*{pointer-events:auto}
+.top{top:14px;justify-content:flex-end}.bot{bottom:14px;justify-content:center}
+.seg{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px;backdrop-filter:blur(8px)}
+.seg button{all:unset;cursor:pointer;color:#cfd0d6;font:500 14px/1 inherit;font-family:inherit;padding:0 16px;min-height:38px;display:flex;align-items:center;border-radius:999px}
+.seg button[aria-pressed=true]{background:#f1f1f3;color:#111}
+.seg button:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid #7cc4ff;outline-offset:2px}
+.seg.sm{padding:2px}.seg.sm button{font-size:11px;padding:0 10px;min-height:23px}
+.hint{position:absolute;left:16px;bottom:64px;color:#8a8c94;font-size:13px;pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#9a9ca4;font-size:14px;pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:#f4f4f6;color:#111;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .12s}
+.tip b{font-weight:600}.tip i{font-style:normal;color:#555}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column}
+aside>*{flex:none}
+header{padding:22px 22px 14px}
+h1{font-size:24px;line-height:1.1;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.sub{margin:0;color:var(--mute);font-size:14px}
+.info{margin:0 14px 6px;padding:16px;border-radius:14px;background:var(--chip);min-height:120px}
+.info h2{margin:2px 0 10px;font-size:22px;line-height:1.15;font-weight:700}
+.kind{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.kind button{all:unset;cursor:pointer;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:32px;display:flex;align-items:center}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.row>span{color:var(--mute);padding-top:7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:14px;line-height:1.2;padding:7px 11px 7px 9px;min-height:22px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.chip::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c);flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.chip.on{background:var(--c);color:var(--t);border-color:var(--c)}
+.chip.on::before{background:var(--t);opacity:.55}
+.chip.rel{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.none{color:var(--mute);padding-top:7px}
+.search{margin:12px 14px 4px}
+.search input{width:100%;font:16px inherit;font-family:inherit;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+section{padding:12px 18px 4px}
+section h3{font-size:15px;margin:6px 0 10px;font-weight:600}
+.el{margin-bottom:12px}
+.el .chip.head{font-weight:600}
+.el .chips{margin-top:6px;padding-left:12px;border-left:2px solid var(--line)}
+.tbl{margin:8px 14px 0;border-radius:10px;overflow:clip;background:var(--panel)}
+.th{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1.45fr 1fr 1.2fr;background:#000;color:#fff;font:700 15px/1 "Instrument Sans",system-ui,sans-serif;padding:10px 8px}
+.tr{display:grid;grid-template-columns:1.45fr 1fr 1.2fr;background:var(--c);border-top:1px solid rgba(255,255,255,.45);transition:opacity .15s}
+.tr.off{opacity:.28}.tr.on{box-shadow:inset 4px 0 0 #000}
+.td{all:unset;cursor:pointer;color:#141414;font:700 12.5px/1.25 "Instrument Sans",system-ui,sans-serif;padding:9px 8px;border-right:1px solid rgba(255,255,255,.45);min-height:16px}
+.td:last-child{border-right:0}.td:hover{background:rgba(255,255,255,.28)}.td:focus-visible{outline:2px solid #000;outline-offset:-2px}
+.foot{margin-top:auto;padding:18px 22px 22px;font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr);height:auto}.stage{height:66vh;min-height:420px}aside{border-left:0;overflow:visible}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="3D body"></canvas>
+    <div class="load" id="load">…</div>
+    <div class="bar top">
+      <div class="seg sm" id="langSeg"><button data-l="tr" aria-pressed="true">TR</button><button data-l="en" aria-pressed="false">EN</button></div>
+    </div>
+    <div class="hint" id="hint"></div>
+    <div class="bar bot">
+      <div class="seg" id="viewSeg"><button data-v="0" id="vF">Ön</button><button data-v="1.5708" id="vS">Yan</button><button data-v="3.1416" id="vB">Arka</button></div>
+    </div>
+    <div class="tip" id="tip"></div>
+  </div>
+  <aside>
+    <header><h1 id="ttl">Kas · Meridyen · Organ</h1></header>
+    <div class="info" id="info"></div>
+    <div class="search"><input id="q" type="search" autocomplete="off"></div>
+    <div id="lists"></div>
+    <div class="foot" id="foot"></div>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const T={
+ tr:{title:'Kas · Meridyen · Organ',sub:'Bir organa, meridyene ya da kasa dokunun; bağlantılı kaslar renklenir.',mus:'Kaslar',org:'Organlar',mer:'Meridyenler',front:'Ön',side:'Yan',back:'Arka',clear:'Seçimi temizle',search:'Kas, organ ya da meridyen ara',k_mus:'Kas',k_org:'Organ',k_mer:'Meridyen',k_el:'Element',meridian:'Meridyen',organ:'Organ',element:'Element',linked:'Bağlantılı kaslar',organs:'İlgili organlar',meridians:'Meridyenler',none:'Tabloda belirtilmemiş',hint:'Sürükle: döndür · Space + sürükle: kaydır · Tekerlek / iki parmak: yakınlaştır',empty:'Seçim yok',emptyTxt:'3D figürde bir kasa tıklayın ya da tablodan bir kas, meridyen veya organa dokunun.',nores:'Sonuç yok',notin:'tabloda yok',load:'Kaslar yerleştiriliyor…',foot:'3D model: Z-Anatomy (CC BY-SA 4.0), BodyParts3D (DBCLS, CC BY-SA 2.1 JP).'},
+ en:{title:'Muscle · Meridian · Organ',sub:'Tap an organ, meridian or muscle; the linked muscles light up.',mus:'Muscles',org:'Organs',mer:'Meridians',front:'Front',side:'Side',back:'Back',clear:'Clear selection',search:'Search muscle, organ or meridian',k_mus:'Muscle',k_org:'Organ',k_mer:'Meridian',k_el:'Element',meridian:'Meridian',organ:'Organ',element:'Element',linked:'Linked muscles',organs:'Related organs',meridians:'Meridians',none:'Not given in the chart',hint:'Drag: rotate · Space + drag: move · Wheel / two fingers: zoom',empty:'Nothing selected',emptyTxt:'Click a muscle on the 3D figure, or tap a muscle, meridian or organ in the table.',nores:'No results',notin:'not in chart',load:'Placing muscles…',foot:'3D model: Z-Anatomy (CC BY-SA 4.0), BodyParts3D (DBCLS, CC BY-SA 2.1 JP).'}
+};
+const EL={fire:{tr:'Ateş',en:'Fire',c:'#e8202a'},wood:{tr:'Ağaç',en:'Wood',c:'#22b573'},earth:{tr:'Toprak',en:'Earth',c:'#f7dc2f'},metal:{tr:'Metal',en:'Metal',c:'#c9c4cf'},water:{tr:'Su',en:'Water',c:'#1fa3dd'},center:{tr:'Merkez damarlar',en:'Central vessels',c:'#b357a6'}};
+const MER={
+ HT:{tr:'Kalp',en:'Heart',el:'fire',c:'#eb3a42'},
+ CS:{tr:'Dolaşım-Seks (Perikard)',en:'Circulation-Sex (Pericardium)',el:'fire',c:'#ed6772'},
+ SI:{tr:'İnce bağırsak',en:'Small Intestine',el:'fire',c:'#f3a68a'},
+ TH:{tr:'Üçlü ısıtıcı',en:'Triple Heater',el:'fire',c:'#edc0b0'},
+ LV:{tr:'Karaciğer',en:'Liver',el:'wood',c:'#4cb77e'},
+ GB:{tr:'Safra kesesi',en:'Gallbladder',el:'wood',c:'#a6d5c1'},
+ SP:{tr:'Dalak',en:'Spleen',el:'earth',c:'#f2e456'},
+ ST:{tr:'Mide',en:'Stomach',el:'earth',c:'#f4ebae'},
+ LU:{tr:'Akciğer',en:'Lung',el:'metal',c:'#cdc8ce'},
+ LI:{tr:'Kalın bağırsak',en:'Large Intestine',el:'metal',c:'#e2e6e9'},
+ KI:{tr:'Böbrek',en:'Kidney',el:'water',c:'#59c3fc'},
+ BL:{tr:'Mesane',en:'Bladder',el:'water',c:'#84d0ea'},
+ GV:{tr:'Yönetici damar',en:'Governing Vessel',el:'center',c:'#ef9dc3'},
+ CV:{tr:'Merkezi damar (Konsepsiyon)',en:'Central (Conception) Vessel',el:'center',c:'#c25ea4'}
+};
+const ORG={
+ eyeear:{tr:'Göz ve kulak',en:'Eye & ear',c:'#9fb7c9'},kidney:{tr:'Böbrek',en:'Kidney',c:'#9c3b3b'},liver:{tr:'Karaciğer',en:'Liver',c:'#8a2f2a'},
+ heart:{tr:'Kalp',en:'Heart',c:'#c2333a'},ubladder:{tr:'İdrar kesesi',en:'Urinary bladder',c:'#d9b25e'},adrenal:{tr:'Adrenal bezler',en:'Adrenal glands',c:'#d98c2f'},
+ repro:{tr:'Üreme organları ve bezleri',en:'Reproductive organs & glands',c:'#d47aa0'},spleen:{tr:'Dalak',en:'Spleen',c:'#7a3550'},pancreas:{tr:'Pankreas',en:'Pancreas',c:'#e0b07a'},
+ lung:{tr:'Akciğer',en:'Lung',c:'#d98f97'},parathyroid:{tr:'Paratiroid bezleri',en:'Parathyroid glands',c:'#e6c15a'},brain:{tr:'Beyin',en:'Brain',c:'#e3a9b6'},
+ gallbladder:{tr:'Safra kesesi',en:'Gallbladder',c:'#5f9e52'},sint:{tr:'İnce bağırsak',en:'Small intestine',c:'#e49a8a'},thymus:{tr:'Timus',en:'Thymus',c:'#d9c2a0'},
+ thyroid:{tr:'Tiroid',en:'Thyroid',c:'#b8445a'},sinus:{tr:'Sinüsler',en:'Sinuses',c:'#b9d3df'},stomach:{tr:'Mide',en:'Stomach',c:'#d98a7a'},
+ rectum:{tr:'Rektum',en:'Rectum',c:'#b0705a'},appendix:{tr:'Apendiks',en:'Appendix',c:'#c98f6a'},lint:{tr:'Kalın bağırsak',en:'Large intestine',c:'#c4846a'},spine:{tr:'Omurga',en:'Spine',c:'#c9c2b0'}
+};
+// each chart muscle is matched to the Z-Anatomy meshes whose names fit its pattern
+const MUS=[
+ ['utrap',"Üst trapez","Upper trapezius",['KI'],['eyeear'],/^Ascending_part_of_trapezius/],
+ ['iliacus',"İliakus","Iliacus",['KI'],['kidney'],/^Iliacus_muscle/],
+ ['psoas',"Psoas major","Psoas major",['KI'],['kidney'],/^Psoas_major/],
+ ['pecst',"Pektoral major (sternal baş)","Pectoralis major (sternal head)",['LV'],['liver'],/^Sternocostal_head_of_pectoralis_major/],
+ ['rhomb',"Romboid","Rhomboid",['LV'],['liver'],/^Rhomboid_m/],
+ ['subscap',"Subskapularis","Subscapularis",['HT'],['heart'],/^Subscapularis/],
+ ['tibpost',"Tibialis posterior","Tibialis posterior",['CS'],['ubladder'],/^Tibialis_posterior/],
+ ['soleus',"Soleus","Soleus",['CS'],['adrenal'],/^(Soleus|Calcaneal_tendon)/],
+ ['gastroc',"Gastroknemius","Gastrocnemius",['CS'],['adrenal'],/_head_of_gastrocnemius$/],
+ ['gracilis',"Grasilis","Gracilis",['CS','TH'],['adrenal'],/^Gracilis/],
+ ['sartorius',"Sartorius","Sartorius",['CS','TH'],['adrenal'],/^Sartorius/],
+ ['adduct',"Adduktörler","Adductors",['CS'],['repro'],/^\(?Adductor_(longus|brevis|magnus|minimus)/],
+ ['piri',"Piriformis","Piriformis",['CS'],['repro'],/^Piriformis_muscle/],
+ ['glute',"Gluteus (min/med/maks)","Gluteus (min/med/max)",['CS'],['repro'],/^Gluteus_/],
+ ['fhl',"Fleksör hallusis longus/brevis","Flexor hallucis longus/brevis",['CS'],[],/^(Flexor_hallucis_longus|(Medial|Lateral)_head_of_flexor_hallucis_brevis)/],
+ ['ltrap',"Orta ve alt trapez","Middle & lower trapezius",['SP'],['spleen'],/^(Transverse|Descending)_part_of_trapezius/],
+ ['triceps',"Triseps brakii","Triceps brachii",['SP'],['pancreas'],/_head_of_triceps_brachii$/],
+ ['lat',"Latissimus dorsi","Latissimus dorsi",['SP'],['pancreas'],/^Latissimus_dorsi/],
+ ['serr',"Serratus anterior","Serratus anterior",['LU'],['lung'],/^Serratus_anterior/],
+ ['coraco',"Korakobrakialis","Coracobrachialis",['LU'],['lung'],/^Coracobrachialis/],
+ ['delt',"Deltoid","Deltoid",['LU'],['lung'],/_part_of_deltoid_muscle$/],
+ ['levsc',"Levator skapula","Levator scapulae",['LU'],['parathyroid'],/^Levator_scapulae/],
+ ['supra',"Supraspinatus","Supraspinatus",['CV'],['brain'],/^Supraspinatus/],
+ ['peron',"Peroneus (tertius/longus/brevis)","Peroneus (tertius/longus/brevis)",['BL'],['ubladder'],/^Fibularis_/],
+ ['tibant',"Tibialis anterior","Tibialis anterior",['BL'],['ubladder'],/^Tibialis_anterior/],
+ ['sacro',"Sakrospinalis (erektör spina)","Sacrospinalis (erector spinae)",['BL'],['ubladder'],/^(Iliocostalis_(lumborum|thoracis|colli)|Longissimus_(thoracis|colli)|Spinalis_(thoracis|colli))/],
+ ['popl',"Popliteus","Popliteus",['GB'],['gallbladder'],/^Popliteus/],
+ ['rfem',"Rektus femoris","Rectus femoris",['SI'],['sint'],/^Rectus_femoris/],
+ ['abd',"Karın kasları","Abdominals",['SI'],['sint'],/^(Rectus_abdominis|External_abdominal_oblique|Pyramidalis)/],
+ ['infra',"İnfraspinatus","Infraspinatus",['TH'],['thymus'],/^Infraspinatus/],
+ ['termin',"Teres minör","Teres minor",['TH'],['thyroid'],/^Teres_minor/],
+ ['neck',"Boyun ekstansör ve fleksörleri","Neck extensors & flexors",['ST'],['sinus'],/^(Splenius_c|Semispinalis_colli|Longus_colli|Longus_capitis|Scalenus_|Longissimus_capitis|Spinalis_capitis|Rectus_anterior_capitis)/],
+ ['scm',"SKM (sternokleidomastoid)","SCM (sternocleidomastoid)",['ST'],['sinus'],/^Sternocleidomastoid/],
+ ['pront',"Pronator teres","Pronator teres",['ST'],['stomach'],/_head_of_pronator_teres$/],
+ ['oppon',"Opponens pollisis","Opponens pollicis",['ST'],['stomach'],/^Opponens_pollicis/],
+ ['supin',"Supinatör","Supinator",['ST'],['stomach'],/^Supinator$/],
+ ['brrad',"Brakioradialis","Brachioradialis",['ST'],[],/^Brachioradialis/],
+ ['biceps',"Biseps brakii","Biceps brachii",['ST'],['stomach'],/_head_of_biceps_brachii$/],
+ ['pecclav',"Pektoral major (klaviküler baş)","Pectoralis major (clavicular head)",['ST'],['stomach'],/^Clavicular_head_of_pectoralis_major/],
+ ['hams',"Hamstring","Hamstrings",['LI'],['rectum'],/^(Long_head_of_biceps_femoris|Short_head_of_biceps_femoris|Semitendinosus|Semimembranosus)/],
+ ['ql',"Kuadratus lumborum","Quadratus lumborum",['LI'],['appendix'],/^Quadratus_lumborum/],
+ ['tfl',"Tensör fasya lata","Tensor fasciae latae",['LI'],['lint'],/^Tensor_fasciae_latae/],
+ ['termaj',"Teres majör","Teres major",['GV'],['spine'],/^Teres_major/]
+].map(([id,tr,en,m,o,rx])=>({id,tr,en,m,o,rx}));
+const MU=Object.fromEntries(MUS.map(x=>[x.id,x]));
+
+let lang='tr',sel=null,q='';
+try{const s=localStorage.getItem('kmo-lang');if(s==='en'||s==='tr')lang=s}catch(e){}
+const nm=o=>o[lang];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const txtOn=hex=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#141414':'#ffffff'};
+
+function rel(){
+ const r={mus:new Map(),org:new Set(),mer:new Set()};
+ if(!sel)return r;
+ const add=(mu,k)=>{r.mus.set(mu.id,k);mu.o.forEach(o=>r.org.add(o))};
+ if(sel.t==='mus'){const mu=MU[sel.id];add(mu,mu.m[0]);mu.m.forEach(m=>r.mer.add(m))}
+ if(sel.t==='org'){r.org.add(sel.id);MUS.filter(mu=>mu.o.includes(sel.id)).forEach(mu=>{add(mu,mu.m[0]);r.mer.add(mu.m[0])})}
+ if(sel.t==='mer'){r.mer.add(sel.id);MUS.filter(mu=>mu.m.includes(sel.id)).forEach(mu=>add(mu,sel.id))}
+ if(sel.t==='el'){Object.keys(MER).filter(k=>MER[k].el===sel.id).forEach(k=>r.mer.add(k));MUS.forEach(mu=>{const k=mu.m.find(m=>r.mer.has(m));if(k)add(mu,k)})}
+ return r;
+}
+
+// ---------- scene ----------
+const stage=document.getElementById('stage'),cv=document.getElementById('cv'),tip=document.getElementById('tip');
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,200);
+scene.add(cam);
+scene.add(new THREE.HemisphereLight(0xffffff,0x1a1b20,.6));
+const key=new THREE.DirectionalLight(0xffffff,.6);key.position.set(6,14,9);scene.add(key);
+const rim=new THREE.DirectionalLight(0xbfd4ff,.45);rim.position.set(-7,10,-9);scene.add(rim);
+const camL=new THREE.DirectionalLight(0xffffff,.5);camL.position.set(0,2,1);cam.add(camL);
+const V3=THREE.Vector3;
+
+// ---------- model: Z-Anatomy muscles and bones (CC BY-SA 4.0) ----------
+const SC=.1,parts=[],neutrals=[],bones=[],ghosts=[];
+// infraspinatus keeps a muted pastel tone so its light colour does not wash out
+// a few light muscles get a slightly deeper pastel tone so they do not wash out to white
+const TONE={infra:'#c2a297',scm:'#e2d38c',brrad:'#e2d38c'};
+const muscleMat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:0,transparent:true,opacity:1});
+const boneMat=new THREE.MeshStandardMaterial({color:0xd8d0bd,roughness:.7,metalness:0});
+const NEUC=0xa3a5ad,headMat=new THREE.MeshStandardMaterial({color:0xd6d7db,roughness:.6,metalness:0,transparent:true});
+const pretty=n=>n.replace(/[()]/g,'').replace(/_/g,' ').replace(/ muscle$/,'').trim();
+function loadModel(buf){
+ const dv=new DataView(buf),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl)));
+ const names=new Set(H.m.map(x=>x[0]));let off=4+hl;const mn=H.min,mx=H.max;
+ for(const [name,kind,nv,ni] of H.m){
+  const q=new Uint16Array(buf,off,nv*3),ix=new Uint16Array(buf,off+nv*6,ni);off+=nv*6+ni*2;off+=(4-off%4)%4;
+  const pos=new Float32Array(nv*3);for(let i=0;i<nv*3;i++){const k=i%3;pos[i]=(mn[k]+q[i]/65535*(mx[k]-mn[k]))*SC}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(new Uint16Array(ix),1));g.computeVertexNormals();
+  if(!kind){const m=new THREE.Mesh(g,boneMat);scene.add(m);bones.push(m);continue}
+  if(kind===2){const hm=new THREE.Mesh(g,headMat);scene.add(hm);continue}
+  const sfx=name.slice(-1),paired=(sfx==='l'||sfx==='r')&&names.has(name.slice(0,-1)+(sfx==='l'?'r':'l')),base=paired?name.slice(0,-1):name;
+  if(/^(Internal_abdominal_oblique|Transversus_abdominis)/.test(base))continue; // abdominals shown as one layer
+  const mu=MUS.find(x=>x.rx.test(base));
+  const N=g.attributes.normal.array,n=new V3();for(let i=0;i<N.length;i+=3){n.x+=N[i];n.y+=N[i+1];n.z+=N[i+2]}n.normalize();
+  g.computeBoundingSphere();
+  if(mu){const m=new THREE.Mesh(g,muscleMat(MER[mu.m[0]].c));m.userData={mid:mu.id,n,c:g.boundingSphere.center.clone(),hideR:paired&&((sfx==='r'&&(HIDE_R.has(mu.id)||/^Gluteus_maximus/.test(base)))||(sfx==='l'&&HIDE_L.has(mu.id)))};scene.add(m);parts.push(m)}
+  // muscles that are not in the chart: only a faint outline that keeps the body's shape, not clickable
+  else{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xc4c6cc,roughness:.6,transparent:true,opacity:.17,depthWrite:false}));m.renderOrder=0;scene.add(m);ghosts.push(m)}
+ }
+}
+const plinth=new THREE.Mesh(new THREE.CircleGeometry(3.4,64),new THREE.MeshStandardMaterial({color:0x1c1d22,roughness:1}));
+plinth.rotation.x=-Math.PI/2;plinth.position.y=.01;scene.add(plinth);
+const rc=new THREE.Raycaster();
+
+// ---------- camera ----------
+const view={yaw:0,pitch:.06,dist:36,ty:8.6,tx:0},goal={...view};
+// hold Space and drag to move the body (pan)
+let space=false;
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();space=true;cv.style.cursor='move'}});
+addEventListener('keyup',e=>{if(e.code==='Space'){space=false;cv.style.cursor=''}});
+addEventListener('blur',()=>{space=false});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.75?40:32;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+if(cam.aspect<.75){view.dist=goal.dist=30}
+const ptrs=new Map();let pinch=0,moved=0,focusY=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+cv.addEventListener('pointermove',e=>{
+ const p=ptrs.get(e.pointerId);if(!p){hover(e);return}
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+ if(ptrs.size===1){if(space){const k=view.dist*.0011;goal.ty=Math.max(0,Math.min(18,goal.ty+dy*k));goal.tx=Math.max(-6,Math.min(6,goal.tx-dx*k))}else{goal.yaw-=dx*.009;goal.pitch=Math.max(-.5,Math.min(.9,goal.pitch+dy*.006))}}
+ else if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)zoom(pinch/d);pinch=d}
+ tip.style.opacity=0});
+const endPtr=e=>{const one=ptrs.size===1;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;if(one&&moved<7&&e.type==='pointerup')pick(e)};
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('pointerleave',()=>{tip.style.opacity=0});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(1+e.deltaY*.0012)},{passive:false});
+function zoom(f){goal.dist=Math.max(8,Math.min(55,goal.dist*f));goal.ty=goal.dist<20?(focusY??goal.ty):8.6+(goal.ty-8.6)*.9}
+const ndc=new THREE.Vector2();
+function hitAt(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(ndc,cam);
+ const h=rc.intersectObjects([...parts,...neutrals].filter(o=>o.visible&&!o.userData.ghost),false);
+ // with a selection, prefer a lit muscle under the pointer even if a dimmed one is in front
+ if(sel){const lit=h.find(x=>x.object.userData.on);if(lit&&lit.distance-h[0].distance<.6)return lit.object}
+ return h[0]?h[0].object:null}
+function hover(e){const o=hitAt(e);if(!o){tip.style.opacity=0;cv.style.cursor='';return}
+ const r=cv.getBoundingClientRect(),mu=MU[o.userData.mid];cv.style.cursor=mu?'pointer':'';
+ tip.innerHTML=mu?`<b>${esc(nm(mu))}</b> <i>· ${esc(mu.m.map(k=>nm(MER[k])).join(' / '))}</i>`:`${esc(o.userData.label)} <i>· ${esc(T[lang].notin)}</i>`;
+ tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.opacity=1}
+function pick(e){const o=hitAt(e);if(o&&o.userData.mid)select({t:'mus',id:o.userData.mid},false);else if(sel)select(null)}
+document.getElementById('viewSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const v=+b.dataset.v,tw=Math.PI*2;goal.yaw=v+Math.round((goal.yaw-v)/tw)*tw;goal.pitch=.06});
+
+// ---------- appearance ----------
+// big superficial muscles are see-through so the coloured muscles beneath show
+// on the body's right side these big surface muscles are removed so the muscles beneath can be seen and clicked
+// seen from the viewer: big muscles stay on the viewer's left and go on the viewer's right, from the back and from the front
+const HIDE_R=new Set(['lat','utrap','ltrap','gastroc']),HIDE_L=new Set(['pecst','pecclav','abd','sartorius']);
+const BIG=new Set(['abd','pecst','pecclav','lat','utrap','ltrap','glute','delt']);
+const DIM=new THREE.Color(0x7c7e86);
+let R=rel();
+function apply(){
+ R=rel();const any=!!sel;
+ for(const m of parts){const mu=MU[m.userData.mid],k=R.mus.get(mu.id),mat=m.material,base=TONE[mu.id]||MER[k||mu.m[0]].c;
+  if(m.userData.hideR&&!k){mat.color.set(0xc4c6cc);mat.emissive.set(0);mat.opacity=any?.06:.17;mat.depthWrite=false;m.renderOrder=0;m.userData.ghost=1;m.userData.on=false;continue}
+  m.userData.ghost=0;
+  if(!any){mat.color.set(base);mat.emissive.set(0);mat.opacity=BIG.has(mu.id)?.55:1}
+  else if(k){mat.color.set(base);mat.emissive.set(base);mat.emissiveIntensity=.2;mat.opacity=1}
+  else{mat.color.set(base).lerp(DIM,.82);mat.emissive.set(0);mat.opacity=.4}
+  mat.depthWrite=mat.opacity>.5;m.renderOrder=k?10:(BIG.has(mu.id)?3:2);m.userData.on=!!k}
+ headMat.opacity=any?.35:1;headMat.depthWrite=!any;for(const m of ghosts)m.material.opacity=any?.06:.17;
+ for(const m of neutrals){m.material.color.set(any?0x7c7e86:NEUC);m.material.opacity=any?.3:.8;m.material.depthWrite=!any;m.renderOrder=1}
+ const on=parts.filter(p=>p.userData.on);focusY=null;
+ if(on.length){const n=new V3(),c=new V3();on.forEach(p=>{n.add(p.userData.n);c.add(p.userData.c)});n.divideScalar(on.length);c.divideScalar(on.length);focusY=c.y;
+  const zz=Math.abs(n.z)>.35?n.z:(Math.abs(c.z)>.12?c.z:0);if(zz){const v=zz>0?0:Math.PI,tw=Math.PI*2;goal.yaw=v+Math.round((goal.yaw-v)/tw)*tw}
+  if(goal.dist<20)goal.ty=focusY}
+}
+const t0=performance.now();
+function frame(t){
+ const k=reduce?1:.12;for(const p in view)view[p]+=(goal[p]-view[p])*k;
+ const cp=Math.cos(view.pitch);
+ const tgx=Math.cos(view.yaw)*view.tx,tgz=-Math.sin(view.yaw)*view.tx;
+ cam.position.set(tgx+Math.sin(view.yaw)*cp*view.dist,view.ty+Math.sin(view.pitch)*view.dist,tgz+Math.cos(view.yaw)*cp*view.dist);
+ cam.lookAt(tgx,view.ty,tgz);
+ if(sel&&!reduce){const s=.16+.13*Math.sin((t-t0)/260);for(const p of parts)if(p.userData.on)p.material.emissiveIntensity=s}
+ ren.render(scene,cam);requestAnimationFrame(frame)}
+
+// ---------- panel ----------
+const $=id=>document.getElementById(id);
+function chip(t,id,label,c,cls=''){return `<button class="chip ${cls}" data-t="${t}" data-id="${id}" style="--c:${c};--t:${txtOn(c)}">${esc(label)}</button>`}
+const isSel=(t,id)=>sel&&sel.t===t&&sel.id===id;
+const musChip=(mu,k)=>chip('mus',mu.id,nm(mu),MER[k||mu.m[0]].c,isSel('mus',mu.id)?'on':R.mus.has(mu.id)?'rel':'');
+const merChip=k=>chip('mer',k,nm(MER[k]),MER[k].c,isSel('mer',k)?'on':R.mer.has(k)?'rel':'');
+const orgChip=id=>chip('org',id,nm(ORG[id]),ORG[id].c,isSel('org',id)?'on':R.org.has(id)?'rel':'');
+const elChip=(e,cls)=>chip('el',e,nm(EL[e]),EL[e].c,(isSel('el',e)?'on ':'')+cls);
+const row=(label,html)=>`<div class="row"><span>${esc(label)}</span><div class="chips">${html||`<span class="none">${esc(T[lang].none)}</span>`}</div></div>`;
+const byName=(a,b)=>nm(a).localeCompare(nm(b),lang);
+function renderInfo(){
+ const L=T[lang];let h;
+ if(!sel)h=`<div class="kind">${esc(L.empty)}</div><p class="empty">${esc(L.emptyTxt)}</p>`;
+ else{
+  const kind={mus:L.k_mus,org:L.k_org,mer:L.k_mer,el:L.k_el}[sel.t];
+  const linked=[...R.mus.entries()].map(([id,k])=>[MU[id],k]).sort((a,b)=>byName(a[0],b[0])).map(([mu,k])=>musChip(mu,k)).join('');
+  const orgs=[...R.org].sort((a,b)=>byName(ORG[a],ORG[b])).map(orgChip).join('');
+  const mers=[...R.mer].map(merChip).join('');
+  let title,body;
+  if(sel.t==='mus'){const mu=MU[sel.id];title=nm(mu);body=row(L.meridian,mu.m.map(merChip).join(''))+row(L.organ,mu.o.map(orgChip).join(''))+row(L.element,[...new Set(mu.m.map(k=>MER[k].el))].map(e=>elChip(e,'')).join(''))}
+  if(sel.t==='org'){title=nm(ORG[sel.id]);body=row(L.linked,linked)+row(L.meridians,mers)}
+  if(sel.t==='mer'){title=nm(MER[sel.id]);body=row(L.element,elChip(MER[sel.id].el,''))+row(L.linked,linked)+row(L.organs,orgs)}
+  if(sel.t==='el'){title=nm(EL[sel.id]);body=row(L.meridians,mers)+row(L.linked,linked)}
+  h=`<div class="kind"><span>${esc(kind)}</span><button id="clr">${esc(L.clear)}</button></div><h2>${esc(title)}</h2>${body}`}
+ $('info').innerHTML=h}
+// the chart, row for row: muscle, meridian, organ — in the order and colours of the original table
+const CH_MER={KI:'KIDNEY',LV:'LIVER',HT:'HEART',CS:'CIRCULATION SEX',SP:'SPLEEN',LU:'LUNG',CV:'CONCEPTION',BL:'BLADDER',GB:'GALLBLADDER',SI:'SMALL INTESTINE',TH:'TRIPLE HEATER',ST:'STOMACH',LI:'LARGE INTESTINE',GV:'GOVERNING'};
+const CH_ORG={eyeear:'EYE & EAR',kidney:'KIDNEY',liver:'LIVER',heart:'HEART',ubladder:'URINARY BLADDER',adrenal:'ADRENAL',repro:'REPRODUCTIVE ORG & GLAND',spleen:'SPLEEN',pancreas:'PANCREAS',lung:'LUNG',parathyroid:'PARATHYROID GLANDS',brain:'BRAIN',gallbladder:'GALLBLADDER',sint:'SMALL INTESTINE',thymus:'THYMUS',thyroid:'THYROID',sinus:'SINUSES',stomach:'STOMACH',rectum:'RECTUM',appendix:'APPENDIX',lint:'LARGE INTESTINE',spine:'SPINE'};
+const CH_MER_TR={KI:'BÖBREK',LV:'KARACİĞER',HT:'KALP',CS:'DOLAŞIM SEKS',SP:'DALAK',LU:'AKCİĞER',CV:'MERKEZİ',BL:'MESANE',GB:'SAFRA KESESİ',SI:'İNCE BAĞIRSAK',TH:'ÜÇLÜ ISITICI',ST:'MİDE',LI:'KALIN BAĞIRSAK',GV:'YÖNETİCİ'};
+const CH_ORG_TR={eyeear:'GÖZ VE KULAK',kidney:'BÖBREK',liver:'KARACİĞER',heart:'KALP',ubladder:'İDRAR KESESİ',adrenal:'ADRENAL BEZLER',repro:'ÜREME ORGANLARI VE BEZLERİ',spleen:'DALAK',pancreas:'PANKREAS',lung:'AKCİĞER',parathyroid:'PARATİROİD BEZLERİ',brain:'BEYİN',gallbladder:'SAFRA KESESİ',sint:'İNCE BAĞIRSAK',thymus:'TİMUS',thyroid:'TİROİD',sinus:'SİNÜSLER',stomach:'MİDE',rectum:'REKTUM',appendix:'APANDİS',lint:'KALIN BAĞIRSAK',spine:'OMURGA'};
+// muscle names stay English in both languages; meridian and organ follow the TR/EN switch
+const cm=k=>(lang==='tr'?CH_MER_TR:CH_MER)[k],co=k=>(lang==='tr'?CH_ORG_TR:CH_ORG)[k];
+const CHART=[['utrap','UPPER TRAPEZIUS','KI','eyeear'],['iliacus','ILIACUS','KI','kidney'],['psoas','PSOAS','KI','kidney'],['pecst','PEC. STERNAL','LV','liver'],['rhomb','RHOMBOID','LV','liver'],['subscap','SUBSCAPULARIS','HT','heart'],
+['tibpost','TIBIALIS POSTERIOR','CS','ubladder'],['soleus','SOLEUS','CS','adrenal'],['gastroc','GASTROCNEMIUS','CS','adrenal'],['gracilis','GRACILIS','CS','adrenal'],['sartorius','SARTORIUS','CS','adrenal'],['adduct','ADDUCTORS','CS','repro'],['piri','PIRIFORMIS','CS','repro'],['glute','GLUTEUS MIN. / MED. / MAX.','CS','repro'],['fhl','FLEXOR HALLUCIS LONGUS / BREVIS','CS',null],
+['ltrap','LOWER TRAPEZIUS & MEDIUM','SP','spleen'],['triceps','TRICEPS BRACHII','SP','pancreas'],['lat','LATISSIMUS DORSI','SP','pancreas'],
+['serr','SERRATUS ANTICUS','LU','lung'],['coraco','CORACOBRACHIALIS','LU','lung'],['delt','DELTOID','LU','lung'],['levsc','LEVATOR SCAPULA','LU','parathyroid'],['supra','SUPRASPINATUS','CV','brain'],
+['peron','PERONEUS TERTIUS / LONGUS / BREVIS','BL','ubladder'],['tibant','TIBIALIS ANTERIOR','BL','ubladder'],['sacro','SACROSPINALIS','BL','ubladder'],['popl','POPLITEUS','GB','gallbladder'],['rfem','RECTUS FEMORIS','SI','sint'],['abd','ABDOMINAL','SI','sint'],
+['infra','INFRASPINATUS','TH','thymus'],['sartorius','SARTORIUS','TH','adrenal'],['gracilis','GRACILIS','TH','adrenal'],['termin','TERES MINOR','TH','thyroid'],
+['neck','NECK EXTENSOR & FLEXOR','ST','sinus'],['scm','SKM','ST','sinus'],['pront','PRONATOR TERES','ST','stomach'],['oppon','OPPONENS POLLICIS','ST','stomach'],['supin','SUPINATOR','ST','stomach'],['brrad','BRACHIORADIALIS','ST',null],['biceps','BICEPS BRACHII','ST','stomach'],['pecclav','PEC. MAJOR CLAVICLE','ST','stomach'],
+['hams','HAMSTRING','LI','rectum'],['ql','QUADRATUS LUMBORUM','LI','appendix'],['tfl','TENSOR FASCIA LATA','LI','lint'],['termaj','TERES MAJOR','GV','spine']];
+function renderLists(){
+ const f=s=>!q||s.toLocaleLowerCase(lang).includes(q);
+ const rows=CHART.filter(([id,lb,m,o])=>f(lb)||f(MU[id].tr)||f(MU[id].en)||f(CH_MER[m])||f(CH_MER_TR[m])||f(MER[m].tr)||(o&&(f(CH_ORG[o])||f(CH_ORG_TR[o])||f(ORG[o].tr))));
+ const hit=([id,lb,m,o])=>!sel||(sel.t==='mus'&&sel.id===id)||(sel.t==='mer'&&sel.id===m)||(sel.t==='org'&&sel.id===o)||(sel.t==='el'&&MER[m].el===sel.id);
+ const body=rows.map(r=>{const [id,lb,m,o]=r,c=MER[m].c,on=sel&&hit(r);
+  return `<div class="tr${sel?(on?' on':' off'):''}" style="--c:${c};--t:${txtOn(c)}"><button class="td" data-t="mus" data-id="${id}">${esc(lb)}</button><button class="td" data-t="mer" data-id="${m}">${esc(cm(m))}</button>${o?`<button class="td" data-t="org" data-id="${o}">${esc(co(o))}</button>`:'<span class="td"></span>'}</div>`}).join('');
+ $('lists').innerHTML=`<div class="tbl"><div class="th"><span>${lang==='tr'?'KAS':'MUSCLE'}</span><span>${lang==='tr'?'MERİDYEN':'MERIDIAN'}</span><span>ORGAN</span></div>${body||`<p class="empty" style="padding:12px">${esc(T[lang].nores)}</p>`}</div>`}
+function renderStatic(){const L=T[lang];document.documentElement.lang=lang;document.title=lang==='tr'?'Kas Meridyen Organ':'Muscle Meridian Organ';
+ $('ttl').textContent=L.title;$('hint').textContent=L.hint;$('foot').textContent=L.foot;$('q').placeholder=L.search;
+ $('vF').textContent=L.front;$('vS').textContent=L.side;$('vB').textContent=L.back;
+ for(const b of $('langSeg').children)b.setAttribute('aria-pressed',b.dataset.l===lang)}
+function render(){renderStatic();renderInfo();renderLists()}
+function select(s,toggle=true){sel=(toggle&&sel&&s&&sel.t===s.t&&sel.id===s.id)?null:s;apply();renderInfo();renderLists();
+ // bring the first lit row of the table into view, below the sticky header
+ const r=document.querySelector('#lists .tr.on');if(r){const a=document.querySelector('aside'),h=document.querySelector('.th');const top=a.scrollHeight>a.clientHeight+4?a:document.scrollingElement;const ab=top===a?a.getBoundingClientRect().top:0;const rb=r.getBoundingClientRect();const hh=h?h.offsetHeight:0;if(rb.top<ab+hh||rb.bottom>(top===a?a.getBoundingClientRect().bottom:innerHeight)){top.scrollBy({top:rb.top-ab-hh-8,behavior:reduce?'auto':'smooth'})}}}
+document.querySelector('aside').addEventListener('click',e=>{if(e.target.id==='clr'){select(null);return}const c=e.target.closest('.chip,.td[data-t]');if(c)select({t:c.dataset.t,id:c.dataset.id})});
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLocaleLowerCase(lang);renderLists()});
+$('langSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('kmo-lang',lang)}catch(_){}render()});
+render();
+$('load').textContent=T[lang].load;
+requestAnimationFrame(frame);
+fetch('model.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const bin=atob(t.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t1=performance.now();loadModel(u.buffer);apply();$('load').remove();window.__buildMs=performance.now()-t1}).catch(e=>{console.error(e);$('load').textContent='3D model yüklenemedi / 3D model failed to load'});
+window.__app={select,goal,parts,neutrals};
+}
+</script>
+</body>
+</html>
