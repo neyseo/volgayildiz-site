@@ -1413,7 +1413,8 @@ const NODES = [
   panel:[
    {t:'quote', text:'Şu an\'a giden yol:\nNefes > Bilinç > Şu an > [[Farkındalık|fark]]'},
    {t:'quote', text:'İnsanın en büyük gücü an\'ı yaratabilmesidir. Bunun için an\'ın farkındalığına, farkındalık için de nefese ihtiyaç duyar. **Nefes, an\'ı yaratmanın anahtarıdır.**'},
-   {t:'quote', text:'Zaman: Her şeyin şu an\'da var olduğunu algılayıp kabullendiğinde an\'ı yaşayabilirsin. An\'a vardığında geçmişin ve geleceğin de yalnızca şu an\'da var olduğunu anlarsın.'}
+   {t:'quote', text:'Zaman: Her şeyin şu an\'da var olduğunu algılayıp kabullendiğinde an\'ı yaşayabilirsin. An\'a vardığında geçmişin ve geleceğin de yalnızca şu an\'da var olduğunu anlarsın.'},
+   {t:'quote', text:'Zihin aktifken farkında olmadan nefesimizi tutarız.'}
   ]},
  {id:'fark', parent:'simdi', kind:'trio', hidden:true, host:'simdi', name:'Farkındalık', kicker:'Şu an · Nefes · Farkındalık', color:0xfff0c2, pos:[0,5.6,0], r:2.5, noLink:true,
   ring:[{t:'Şu an kimsin?'},{t:'Yarın ne istiyorsun?',nd:true},{t:'Hayalin? / Amacın? / Niyetin?',nd:true}],
@@ -1440,7 +1441,7 @@ const NODES = [
   ring:[{t:'Ağaç:',two:true,d:'Karaciğer – Safra kesesi\nÖfke / Kin ⇄ Şefkat / Anlayış',inline:true,tc:'#7DD68A'},{t:'Ateş:',two:true,d:'Kalp – İnce bağırsak\nAcelecilik ⇄ Neşe',inline:true,tc:'#FF7A6B'},{t:'Toprak:',two:true,d:'Dalak – Mide\nEndişe ⇄ Denge / Uyum',inline:true,tc:'#E8C36A'},{t:'Metal:',two:true,d:'Akciğer – Kalın bağırsak\nHüzün / Keder ⇄ Cesaret',inline:true,tc:'#D9DDE3'},{t:'Su:',two:true,d:'Böbrek – Mesane\nKorku / Dehşet ⇄ Dinginlik / Huzur',inline:true,tc:'#7FB8FF'}],
   panel:[]},
  {id:'zihin', parent:'simdi', kind:'trio', name:'Zihin', kicker:'İç Mekanizma · Kararı Uygulayan', color:C.amber, vc:0xe9b35f, pos:[10,-11.9,0], r:1.9, noLink:true,
-  panel:[{t:'quote', text:'Zihin aktifken farkında olmadan nefesimizi tutarız.'},{t:'quote', text:'Şüphe yok'},{t:'quote', h:'YYYY: Yargı Yok Yorum Yok', hb:true, text:'Zıtlıklar birbirini tamamlar; bu yüzden hiçbir şeyi yorumlamaya veya yargılamaya gerek yoktur. Yorum ve yargı, zaman kaybı olduğu kadar enerji de tüketir. Haklı olsak bile egomuzu şişirir; çoğu zaman negatif enerji taşır ve bu da bedenimize iyi gelmez.'},{t:'quote', h:'Zihnin nasıl?', hb:true, text:'Geçmişte misin? Şüphede misin? Yargılıyor musun? Zihninin yönü ne?'}],
+  panel:[{t:'quote', h:'Zihin > Enerji > Kan > Doku > Kemik', hb:true, text:'Zihin enerjiyi, enerji kanı, kan dokuyu, doku kemiği etkiler. Olumlu bir düşünce insanı kemiğe kadar iyileştirebilir; olumsuz bir düşünce ise zamanla kemiğe kadar hastalık yaratabilir.'},{t:'quote', h:'YYYY: Yargı Yok Yorum Yok', hb:true, text:'Zıtlıklar birbirini tamamlar; bu yüzden hiçbir şeyi yorumlamaya veya yargılamaya gerek yoktur. Yorum ve yargı, zaman kaybı olduğu kadar enerji de tüketir. Haklı olsak bile egomuzu şişirir; çoğu zaman negatif enerji taşır ve bu da bedenimize iyi gelmez.'},{t:'quote', h:'Zihnin nasıl?', hb:true, text:'Geçmişte misin? Şüphede misin? Yargılıyor musun? Zihninin yönü ne?'}],
   links:[{go:'secim', label:'Zihin & Seçimler', note:''}]},
  {id:'denge', parent:'simdi', kind:'trio', shape:'octa', noDot:true, cols:2, name:'Denge', kicker:'Dayanak Noktası', color:C.gold, vc:0xf4f1ea, pos:[0,-11.9,0], r:1.7, noLink:true,
   ring:[{t:'Eril & Dişil'},{t:'İyi & Kötü'},{t:'Gece & Gündüz'},{t:'Varlık & Yokluk'},{t:'Yapıcı & Yıkıcı'},{t:'Kalp & Zihin'}], ringTitle:'Zıtlıklar',
