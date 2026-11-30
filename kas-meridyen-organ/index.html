@@ -39,7 +39,8 @@ header{padding:22px 22px 14px}
 h1{font-size:24px;line-height:1.1;margin:0 0 6px;font-weight:700;text-wrap:balance}
 .sub{margin:0;color:var(--mute);font-size:14px}
 .elb{position:absolute;top:14px;left:14px;display:flex;gap:8px;pointer-events:none}.elb[hidden]{display:none}
-.elc{width:51px;height:51px;white-space:nowrap;border-radius:50%;background:var(--c);color:var(--t);display:grid;place-items:center;font:700 13px/1.1 "Instrument Sans",system-ui,sans-serif;text-align:center;border:2px solid rgba(0,0,0,.55);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.elc.sq{border-radius:6px;width:84px}
+.elc{width:64px;height:64px;padding:4px;line-height:1.05;border-radius:50%;background:var(--c);color:var(--t);display:grid;place-items:center;font:700 13px/1.1 "Instrument Sans",system-ui,sans-serif;text-align:center;border:2px solid rgba(0,0,0,.55);box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .info h2{margin:2px 0 10px;font-size:22px;line-height:1.15;font-weight:700}
 .kind{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
 .kind button{all:unset;cursor:pointer;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:32px;display:flex;align-items:center}
@@ -331,8 +332,11 @@ const byName=(a,b)=>nm(a).localeCompare(nm(b),lang);
 // element badge in the 3D view's top-left corner: one coloured circle per element of the selection
 function renderInfo(){
  const b=$('elBadge');if(!sel){b.innerHTML='';b.hidden=true;return}
- const els=[...new Set([...R.mer].map(k=>MER[k].el))];if(sel.t==='el'&&!els.includes(sel.id))els.unshift(sel.id);
- b.innerHTML=els.map(e=>`<span class="elc" style="--c:${EL[e].c};--t:${txtOn(EL[e].c)}">${esc(nm(EL[e]))}</span>`).join('');b.hidden=!els.length}
+ // five elements as circles; the two central vessels (Governing, Central) are not an element, so each shows as its own square, as in the chart
+ const VES={GV:{tr:'Yönetici',en:'Governing'},CV:{tr:'Merkezi',en:'Central'}};
+ const els=[...new Set([...R.mer].filter(k=>!VES[k]).map(k=>MER[k].el))];if(sel.t==='el'&&sel.id!=='center'&&!els.includes(sel.id))els.unshift(sel.id);
+ const ves=[...R.mer].filter(k=>VES[k]);if(sel.t==='el'&&sel.id==='center')ves.push(...['GV','CV'].filter(k=>!ves.includes(k)));
+ b.innerHTML=els.map(e=>`<span class="elc" style="--c:${EL[e].c};--t:${txtOn(EL[e].c)}">${esc(nm(EL[e]))}</span>`).join('')+ves.map(k=>`<span class="elc sq" style="--c:${MER[k].c};--t:${txtOn(MER[k].c)}">${esc(nm(VES[k]))}</span>`).join('');b.hidden=!(els.length+ves.length)}
 // the chart, row for row: muscle, meridian, organ — in the order and colours of the original table
 const CH_MER={KI:'KIDNEY',LV:'LIVER',HT:'HEART',CS:'CIRCULATION SEX',SP:'SPLEEN',LU:'LUNG',CV:'CONCEPTION',BL:'BLADDER',GB:'GALLBLADDER',SI:'SMALL INTESTINE',TH:'TRIPLE HEATER',ST:'STOMACH',LI:'LARGE INTESTINE',GV:'GOVERNING'};
 const CH_ORG={eyeear:'EYE & EAR',kidney:'KIDNEY',liver:'LIVER',heart:'HEART',ubladder:'URINARY BLADDER',adrenal:'ADRENAL',repro:'REPRODUCTIVE ORG & GLAND',spleen:'SPLEEN',pancreas:'PANCREAS',lung:'LUNG',parathyroid:'PARATHYROID GLANDS',brain:'BRAIN',gallbladder:'GALLBLADDER',sint:'SMALL INTESTINE',thymus:'THYMUS',thyroid:'THYROID',sinus:'SINUSES',stomach:'STOMACH',rectum:'RECTUM',appendix:'APPENDIX',lint:'LARGE INTESTINE',spine:'SPINE'};
