@@ -206,6 +206,8 @@ const V3=THREE.Vector3;
 const SC=.1,parts=[],neutrals=[],bones=[],ghosts=[];
 // infraspinatus keeps a muted pastel tone so its light colour does not wash out
 // a few light muscles get a slightly deeper pastel tone so they do not wash out to white
+// in 3D only: the near-white Lung and Large intestine greys are deepened so they stand apart from the white bones
+const M3D={LU:'#a49cb3',LI:'#b3bcc6'};
 const TONE={infra:'#c2a297',scm:'#e2d38c',brrad:'#e2d38c',pecclav:'#d8c77c'};
 const muscleMat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:0,transparent:true,opacity:1});
 const boneMat=new THREE.MeshStandardMaterial({color:0xd8d0bd,roughness:.7,metalness:0});
@@ -282,7 +284,7 @@ const DIM=new THREE.Color(0x7c7e86);
 let R=rel();
 function apply(){
  R=rel();const any=!!sel;
- for(const m of parts){const mu=MU[m.userData.mid],k=R.mus.get(mu.id),mat=m.material,base=TONE[mu.id]||MER[k||mu.m[0]].c;
+ for(const m of parts){const mu=MU[m.userData.mid],k=R.mus.get(mu.id),mat=m.material,base=TONE[mu.id]||M3D[k||mu.m[0]]||MER[k||mu.m[0]].c;
   if(m.userData.hideR&&!k){mat.color.set(0xc4c6cc);mat.emissive.set(0);mat.opacity=any?.06:.17;mat.depthWrite=false;m.renderOrder=0;m.userData.ghost=1;m.userData.on=false;continue}
   m.userData.ghost=0;
   if(!any){mat.color.set(base);mat.emissive.set(0);mat.opacity=BIG.has(mu.id)?.55:1}
