@@ -290,14 +290,19 @@ function apply(){
   if(!any){mat.color.set(base);mat.emissive.set(0);mat.opacity=BIG.has(mu.id)?.55:1}
   else if(k){mat.color.set(base);mat.emissive.set(base);mat.emissiveIntensity=.2;mat.opacity=1}
   else{mat.color.set(base).lerp(DIM,.82);mat.emissive.set(0);mat.opacity=.4}
-  mat.depthWrite=mat.opacity>.5;m.renderOrder=k?10:(BIG.has(mu.id)?3:2);m.userData.on=!!k}
+  mat.depthWrite=mat.opacity>.5;m.renderOrder=k?10:(BIG.has(mu.id)?3:2);m.userData.on=!!k;m.userData.k=k;m.userData.base=base}
  headMat.opacity=any?.35:1;headMat.depthWrite=!any;for(const m of ghosts)m.material.opacity=any?.06:.17;
  for(const m of neutrals){m.material.color.set(any?0x7c7e86:NEUC);m.material.opacity=any?.3:.8;m.material.depthWrite=!any;m.renderOrder=1}
  const on=parts.filter(p=>p.userData.on);focusY=null;
  if(on.length){const n=new V3(),c=new V3();on.forEach(p=>{n.add(p.userData.n);c.add(p.userData.c)});n.divideScalar(on.length);c.divideScalar(on.length);focusY=c.y;
   const zz=Math.abs(n.z)>.35?n.z:(Math.abs(c.z)>.12?c.z:0);if(zz){const v=zz>0?0:Math.PI,tw=Math.PI*2;goal.yaw=v+Math.round((goal.yaw-v)/tw)*tw}
-  if(goal.dist<20)goal.ty=focusY}
+  // fly the camera to the lit muscles: centre on them and zoom to their size
+  const bb=new THREE.Box3();on.forEach(p=>{p.geometry.computeBoundingBox();bb.union(p.geometry.boundingBox)});const sz=bb.getSize(new V3()),ce=bb.getCenter(new V3());
+  goal.dist=Math.max(9,Math.min(36,Math.max(sz.y,sz.x*1.3)*2.3));goal.ty=ce.y;goal.tx=goal.dist>=30?0:ce.x*Math.cos(goal.yaw)-ce.z*Math.sin(goal.yaw);goal.pitch=.06;
+  // pale muscles (hard to tell from the white bones) flash for 2 seconds
+  if(on.some(p=>PALE.has(p.userData.k)))flashUntil=performance.now()+2000}
 }
+const PALE=new Set(['ST','LI','LU','TH','GB']);let flashUntil=0,flashing=false;
 const t0=performance.now();
 function frame(t){
  const k=reduce?1:.12;for(const p in view)view[p]+=(goal[p]-view[p])*k;
@@ -305,7 +310,9 @@ function frame(t){
  const tgx=Math.cos(view.yaw)*view.tx,tgz=-Math.sin(view.yaw)*view.tx;
  cam.position.set(tgx+Math.sin(view.yaw)*cp*view.dist,view.ty+Math.sin(view.pitch)*view.dist,tgz+Math.cos(view.yaw)*cp*view.dist);
  cam.lookAt(tgx,view.ty,tgz);
- if(sel&&!reduce){const s=.16+.13*Math.sin((t-t0)/260);for(const p of parts)if(p.userData.on)p.material.emissiveIntensity=s}
+ if(sel&&t<flashUntil){const f=.5+.5*Math.sin((t-flashUntil)/2000*Math.PI*2*3-Math.PI/2);for(const p of parts)if(p.userData.on&&PALE.has(p.userData.k)){p.material.emissive.set(0xfff3a0);p.material.emissiveIntensity=.15+.75*f}flashing=true}
+ else if(flashing){flashing=false;for(const p of parts)if(p.userData.on)p.material.emissive.set(p.userData.base)}
+ if(sel&&!reduce&&!flashing){const s=.16+.13*Math.sin((t-t0)/260);for(const p of parts)if(p.userData.on)p.material.emissiveIntensity=s}
  ren.render(scene,cam);requestAnimationFrame(frame)}
 
 // ---------- panel ----------
@@ -350,7 +357,7 @@ function renderStatic(){const L=T[lang];document.documentElement.lang=lang;docum
  $('vF').textContent=L.front;$('vS').textContent=L.side;$('vB').textContent=L.back;
  for(const b of $('langSeg').children)b.setAttribute('aria-pressed',b.dataset.l===lang)}
 function render(){renderStatic();renderInfo();renderLists()}
-function select(s,toggle=true){sel=(toggle&&sel&&s&&sel.t===s.t&&sel.id===s.id)?null:s;apply();renderInfo();renderLists();
+function select(s,toggle=true){sel=(toggle&&sel&&s&&sel.t===s.t&&sel.id===s.id)?null:s;if(!sel){goal.dist=cam.aspect<.75?30:36;goal.ty=8.6;goal.tx=0}apply();renderInfo();renderLists();
  // bring the first lit row of the table into view, below the sticky header
  const r=document.querySelector('#lists .tr.on');if(r){const a=document.querySelector('aside'),h=document.querySelector('.th');const top=a.scrollHeight>a.clientHeight+4?a:document.scrollingElement;const ab=top===a?a.getBoundingClientRect().top:0;const rb=r.getBoundingClientRect();const hh=h?h.offsetHeight:0;if(rb.top<ab+hh||rb.bottom>(top===a?a.getBoundingClientRect().bottom:innerHeight)){top.scrollBy({top:rb.top-ab-hh-8,behavior:reduce?'auto':'smooth'})}}}
 document.querySelector('aside').addEventListener('click',e=>{if(e.target.id==='clr'){select(null);return}const c=e.target.closest('.chip,.td[data-t]');if(c)select({t:c.dataset.t,id:c.dataset.id})});
