@@ -316,7 +316,8 @@ function apply(){
 const PALE=new Set(['ST','LI','LU','TH','GB']);let flashUntil=0,flashing=false;
 const t0=performance.now();
 function frame(t){
- const k=reduce?1:(ptrs.size?.12:.05);  // slower, smoother camera when it moves by itselffor(const p in view)view[p]+=(goal[p]-view[p])*k;
+ // slower, smoother camera when it moves by itself; quicker while dragging
+ const k=reduce?1:(ptrs.size?.12:.05);for(const p in view)view[p]+=(goal[p]-view[p])*k;
  const cp=Math.cos(view.pitch);
  const tgx=Math.cos(view.yaw)*view.tx,tgz=-Math.sin(view.yaw)*view.tx;
  cam.position.set(tgx+Math.sin(view.yaw)*cp*view.dist,view.ty+Math.sin(view.pitch)*view.dist,tgz+Math.cos(view.yaw)*cp*view.dist);
