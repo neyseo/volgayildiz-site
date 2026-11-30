@@ -28,6 +28,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sa
 .seg button[aria-pressed=true]{background:#f1f1f3;color:#111}
 .seg button:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid #7cc4ff;outline-offset:2px}
 .seg.sm{padding:2px}.seg.sm button{font-size:11px;padding:0 10px;min-height:23px}
+.rst{position:absolute;right:14px;bottom:14px}
 .hint{position:absolute;left:16px;bottom:64px;color:#8a8c94;font-size:13px;pointer-events:none}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:#9a9ca4;font-size:14px;pointer-events:none}
 .tip{position:absolute;pointer-events:none;background:#f4f4f6;color:#111;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .12s}
@@ -82,6 +83,7 @@ section h3{font-size:15px;margin:6px 0 10px;font-weight:600}
     <div class="bar bot">
       <div class="seg sm" id="viewSeg"><button data-v="0" id="vF">Ön</button><button data-v="1.5708" id="vS">Yan</button><button data-v="3.1416" id="vB">Arka</button></div>
     </div>
+    <div class="seg sm rst"><button id="rst">Sıfırla</button></div>
     <div class="tip" id="tip"></div>
     <div class="elb" id="elBadge" hidden></div>
   </div>
@@ -271,6 +273,7 @@ function hover(e){const o=hitAt(e);if(!o){tip.style.opacity=0;cv.style.cursor=''
  tip.innerHTML=mu?`<b>${esc(nm(mu))}</b> <i>· ${esc(mu.m.map(k=>nm(MER[k])).join(' / '))}</i>`:`${esc(o.userData.label)} <i>· ${esc(T[lang].notin)}</i>`;
  tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.opacity=1}
 function pick(e){const o=hitAt(e);if(o&&o.userData.mid)select({t:'mus',id:o.userData.mid},false);else if(sel)select(null)}
+document.getElementById('rst').addEventListener('click',()=>{sel=null;Object.assign(goal,{yaw:Math.round(goal.yaw/(Math.PI*2))*Math.PI*2,pitch:.06,dist:cam.aspect<.75?30:36,ty:8.6,tx:0});apply();renderInfo();renderLists()});
 document.getElementById('viewSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  const v=+b.dataset.v,tw=Math.PI*2;goal.yaw=v+Math.round((goal.yaw-v)/tw)*tw;goal.pitch=.06});
 
@@ -354,7 +357,7 @@ function renderLists(){
  $('lists').innerHTML=`<div class="tbl"><div class="th"><span>${lang==='tr'?'KAS':'MUSCLE'}</span><span>${lang==='tr'?'MERİDYEN':'MERIDIAN'}</span><span>ORGAN</span></div>${body||`<p class="empty" style="padding:12px">${esc(T[lang].nores)}</p>`}</div>`}
 function renderStatic(){const L=T[lang];document.documentElement.lang=lang;document.title=lang==='tr'?'Kas Meridyen Organ':'Muscle Meridian Organ';
  $('ttl').textContent=L.title;$('hint').textContent=L.hint;$('foot').textContent=L.foot;$('q').placeholder=L.search;
- $('vF').textContent=L.front;$('vS').textContent=L.side;$('vB').textContent=L.back;
+ $('vF').textContent=L.front;$('rst').textContent=lang==='tr'?'Sıfırla':'Reset';$('vS').textContent=L.side;$('vB').textContent=L.back;
  for(const b of $('langSeg').children)b.setAttribute('aria-pressed',b.dataset.l===lang)}
 function render(){renderStatic();renderInfo();renderLists()}
 function select(s,toggle=true){sel=(toggle&&sel&&s&&sel.t===s.t&&sel.id===s.id)?null:s;if(!sel){goal.dist=cam.aspect<.75?30:36;goal.ty=8.6;goal.tx=0}apply();renderInfo();renderLists();
