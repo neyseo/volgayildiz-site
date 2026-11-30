@@ -99,7 +99,7 @@ const T={
  tr:{title:'Kas · Meridyen · Organ',sub:'Bir organa, meridyene ya da kasa dokunun; bağlantılı kaslar renklenir.',mus:'Kaslar',org:'Organlar',mer:'Meridyenler',front:'Ön',side:'Yan',back:'Arka',clear:'Seçimi temizle',search:'Kas, organ ya da meridyen ara',k_mus:'Kas',k_org:'Organ',k_mer:'Meridyen',k_el:'Element',meridian:'Meridyen',organ:'Organ',element:'Element',linked:'Bağlantılı kaslar',organs:'İlgili organlar',meridians:'Meridyenler',none:'Tabloda belirtilmemiş',hint:'Sürükle: döndür · Space + sürükle: kaydır · Tekerlek / iki parmak: yakınlaştır',empty:'Seçim yok',emptyTxt:'3D figürde bir kasa tıklayın ya da tablodan bir kas, meridyen veya organa dokunun.',nores:'Sonuç yok',notin:'tabloda yok',load:'Kaslar yerleştiriliyor…',foot:'3D model: Z-Anatomy (CC BY-SA 4.0), BodyParts3D (DBCLS, CC BY-SA 2.1 JP).'},
  en:{title:'Muscle · Meridian · Organ',sub:'Tap an organ, meridian or muscle; the linked muscles light up.',mus:'Muscles',org:'Organs',mer:'Meridians',front:'Front',side:'Side',back:'Back',clear:'Clear selection',search:'Search muscle, organ or meridian',k_mus:'Muscle',k_org:'Organ',k_mer:'Meridian',k_el:'Element',meridian:'Meridian',organ:'Organ',element:'Element',linked:'Linked muscles',organs:'Related organs',meridians:'Meridians',none:'Not given in the chart',hint:'Drag: rotate · Space + drag: move · Wheel / two fingers: zoom',empty:'Nothing selected',emptyTxt:'Click a muscle on the 3D figure, or tap a muscle, meridian or organ in the table.',nores:'No results',notin:'not in chart',load:'Placing muscles…',foot:'3D model: Z-Anatomy (CC BY-SA 4.0), BodyParts3D (DBCLS, CC BY-SA 2.1 JP).'}
 };
-const EL={fire:{tr:'Ateş',en:'Fire',c:'#e8202a'},wood:{tr:'Ağaç',en:'Wood',c:'#22b573'},earth:{tr:'Toprak',en:'Earth',c:'#f7dc2f'},metal:{tr:'Metal',en:'Metal',c:'#c9c4cf'},water:{tr:'Su',en:'Water',c:'#1fa3dd'},center:{tr:'Merkez damarlar',en:'Central vessels',c:'#b357a6'}};
+const EL={fire:{tr:'Ateş',en:'Fire',c:'#eb3a42'},wood:{tr:'Ağaç',en:'Wood',c:'#4cb77e'},earth:{tr:'Toprak',en:'Earth',c:'#f2e456'},metal:{tr:'Metal',en:'Metal',c:'#cdc8ce'},water:{tr:'Su',en:'Water',c:'#59c3fc'},center:{tr:'Merkez damarlar',en:'Central vessels',c:'#c25ea4'}};
 const MER={
  HT:{tr:'Kalp',en:'Heart',el:'fire',c:'#eb3a42'},
  CS:{tr:'Dolaşım-Seks (Perikard)',en:'Circulation-Sex (Pericardium)',el:'fire',c:'#ed6772'},
@@ -231,7 +231,7 @@ function loadModel(buf){
  }
 }
 const plinth=new THREE.Mesh(new THREE.CircleGeometry(3.4,64),new THREE.MeshStandardMaterial({color:0x1c1d22,roughness:1}));
-plinth.rotation.x=-Math.PI/2;plinth.position.y=.01;scene.add(plinth);
+
 const rc=new THREE.Raycaster();
 
 // ---------- camera ----------
