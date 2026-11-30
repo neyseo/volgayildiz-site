@@ -37,7 +37,8 @@ aside>*{flex:none}
 header{padding:22px 22px 14px}
 h1{font-size:24px;line-height:1.1;margin:0 0 6px;font-weight:700;text-wrap:balance}
 .sub{margin:0;color:var(--mute);font-size:14px}
-.info{margin:0 14px 6px;padding:16px;border-radius:14px;background:var(--chip);min-height:120px}
+.elb{position:absolute;top:14px;left:14px;display:flex;gap:8px;pointer-events:none}.elb[hidden]{display:none}
+.elc{width:64px;height:64px;border-radius:50%;background:var(--c);color:var(--t);display:grid;place-items:center;font:700 13px/1.1 "Instrument Sans",system-ui,sans-serif;text-align:center;border:2px solid rgba(0,0,0,.55);box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .info h2{margin:2px 0 10px;font-size:22px;line-height:1.15;font-weight:700}
 .kind{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
 .kind button{all:unset;cursor:pointer;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:32px;display:flex;align-items:center}
@@ -50,7 +51,7 @@ h1{font-size:24px;line-height:1.1;margin:0 0 6px;font-weight:700;text-wrap:balan
 .chip.on::before{background:var(--t);opacity:.55}
 .chip.rel{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 .none{color:var(--mute);padding-top:7px}
-.search{margin:12px 14px 4px}
+.search{margin:4px 14px 4px}
 .search input{width:100%;font:16px inherit;font-family:inherit;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 section{padding:12px 18px 4px}
 section h3{font-size:15px;margin:6px 0 10px;font-weight:600}
@@ -82,10 +83,10 @@ section h3{font-size:15px;margin:6px 0 10px;font-weight:600}
       <div class="seg sm" id="viewSeg"><button data-v="0" id="vF">Ön</button><button data-v="1.5708" id="vS">Yan</button><button data-v="3.1416" id="vB">Arka</button></div>
     </div>
     <div class="tip" id="tip"></div>
+    <div class="elb" id="elBadge" hidden></div>
   </div>
   <aside>
     <header><h1 id="ttl">Kas · Meridyen · Organ</h1></header>
-    <div class="info" id="info"></div>
     <div class="search"><input id="q" type="search" autocomplete="off"></div>
     <div id="lists"></div>
     <div class="foot" id="foot"></div>
@@ -315,21 +316,11 @@ const orgChip=id=>chip('org',id,nm(ORG[id]),ORG[id].c,isSel('org',id)?'on':R.org
 const elChip=(e,cls)=>chip('el',e,nm(EL[e]),EL[e].c,(isSel('el',e)?'on ':'')+cls);
 const row=(label,html)=>`<div class="row"><span>${esc(label)}</span><div class="chips">${html||`<span class="none">${esc(T[lang].none)}</span>`}</div></div>`;
 const byName=(a,b)=>nm(a).localeCompare(nm(b),lang);
+// element badge in the 3D view's top-left corner: one coloured circle per element of the selection
 function renderInfo(){
- const L=T[lang];let h;
- if(!sel)h=`<div class="kind">${esc(L.empty)}</div><p class="empty">${esc(L.emptyTxt)}</p>`;
- else{
-  const kind={mus:L.k_mus,org:L.k_org,mer:L.k_mer,el:L.k_el}[sel.t];
-  const linked=[...R.mus.entries()].map(([id,k])=>[MU[id],k]).sort((a,b)=>byName(a[0],b[0])).map(([mu,k])=>musChip(mu,k)).join('');
-  const orgs=[...R.org].sort((a,b)=>byName(ORG[a],ORG[b])).map(orgChip).join('');
-  const mers=[...R.mer].map(merChip).join('');
-  let title,body;
-  if(sel.t==='mus'){const mu=MU[sel.id];title=nm(mu);body=row(L.meridian,mu.m.map(merChip).join(''))+row(L.organ,mu.o.map(orgChip).join(''))+row(L.element,[...new Set(mu.m.map(k=>MER[k].el))].map(e=>elChip(e,'')).join(''))}
-  if(sel.t==='org'){title=nm(ORG[sel.id]);body=row(L.linked,linked)+row(L.meridians,mers)}
-  if(sel.t==='mer'){title=nm(MER[sel.id]);body=row(L.element,elChip(MER[sel.id].el,''))+row(L.linked,linked)+row(L.organs,orgs)}
-  if(sel.t==='el'){title=nm(EL[sel.id]);body=row(L.meridians,mers)+row(L.linked,linked)}
-  h=`<div class="kind"><span>${esc(kind)}</span><button id="clr">${esc(L.clear)}</button></div><h2>${esc(title)}</h2>${body}`}
- $('info').innerHTML=h}
+ const b=$('elBadge');if(!sel){b.innerHTML='';b.hidden=true;return}
+ const els=[...new Set([...R.mer].map(k=>MER[k].el))];if(sel.t==='el'&&!els.includes(sel.id))els.unshift(sel.id);
+ b.innerHTML=els.map(e=>`<span class="elc" style="--c:${EL[e].c};--t:${txtOn(EL[e].c)}">${esc(nm(EL[e]))}</span>`).join('');b.hidden=!els.length}
 // the chart, row for row: muscle, meridian, organ — in the order and colours of the original table
 const CH_MER={KI:'KIDNEY',LV:'LIVER',HT:'HEART',CS:'CIRCULATION SEX',SP:'SPLEEN',LU:'LUNG',CV:'CONCEPTION',BL:'BLADDER',GB:'GALLBLADDER',SI:'SMALL INTESTINE',TH:'TRIPLE HEATER',ST:'STOMACH',LI:'LARGE INTESTINE',GV:'GOVERNING'};
 const CH_ORG={eyeear:'EYE & EAR',kidney:'KIDNEY',liver:'LIVER',heart:'HEART',ubladder:'URINARY BLADDER',adrenal:'ADRENAL',repro:'REPRODUCTIVE ORG & GLAND',spleen:'SPLEEN',pancreas:'PANCREAS',lung:'LUNG',parathyroid:'PARATHYROID GLANDS',brain:'BRAIN',gallbladder:'GALLBLADDER',sint:'SMALL INTESTINE',thymus:'THYMUS',thyroid:'THYROID',sinus:'SINUSES',stomach:'STOMACH',rectum:'RECTUM',appendix:'APPENDIX',lint:'LARGE INTESTINE',spine:'SPINE'};
