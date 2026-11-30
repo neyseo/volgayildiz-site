@@ -299,9 +299,9 @@ function apply(){
  for(const m of neutrals){m.material.color.set(any?0x7c7e86:NEUC);m.material.opacity=any?.3:.8;m.material.depthWrite=!any;m.renderOrder=1}
  const on=parts.filter(p=>p.userData.on);focusY=null;
  if(on.length){const n=new V3(),c=new V3();on.forEach(p=>{n.add(p.userData.n);c.add(p.userData.c)});n.divideScalar(on.length);c.divideScalar(on.length);focusY=c.y;
-  const zz=Math.abs(n.z)>.35?n.z:(Math.abs(c.z)>.12?c.z:0);if(zz){const v=zz>0?0:Math.PI,tw=Math.PI*2;goal.yaw=v+Math.round((goal.yaw-v)/tw)*tw}
+  const zz=Math.abs(n.z)>.35?n.z:(Math.abs(c.z)>.12?c.z:0);const PV={subscap:0};const pv=sel.t==='mus'&&PV[sel.id]!=null?PV[sel.id]:(zz?(zz>0?0:Math.PI):null);
+  if(pv!=null){const tw=Math.PI*2;goal.yaw=pv+Math.round((view.yaw-pv)/tw)*tw}  // shortest turn from where the figure is now
   // a few muscles read better from the other side (subscapularis lies under the shoulder blade, so show it from the front)
-  const PV={subscap:0};if(sel.t==='mus'&&PV[sel.id]!=null){const v=PV[sel.id],tw=Math.PI*2;goal.yaw=v+Math.round((goal.yaw-v)/tw)*tw}
   // fly the camera to the lit muscles: centre on them and zoom to their size
   const bb=new THREE.Box3();on.forEach(p=>{p.geometry.computeBoundingBox();bb.union(p.geometry.boundingBox)});const sz=bb.getSize(new V3()),ce=bb.getCenter(new V3());
   goal.dist=Math.max(9,Math.min(36,Math.max(sz.y,sz.x*1.3)*2.3));goal.ty=ce.y;goal.tx=goal.dist>=30?0:ce.x*Math.cos(goal.yaw)-ce.z*Math.sin(goal.yaw);goal.pitch=.06;
