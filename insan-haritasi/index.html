@@ -187,8 +187,11 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:he
 
 /* her şey her şeye bağlıdır */
 #hsh{position:fixed;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;pointer-events:none;z-index:1;
-  font:italic 700 clamp(15px,1.5vw,18px)/1.2 var(--body);letter-spacing:.1em;color:#a9a6b4;text-shadow:0 0 10px rgba(5,6,16,.9);transition:opacity .5s;padding-inline:16px;}
+  font:italic 700 clamp(19.5px,1.95vw,23.4px)/1.2 var(--body);letter-spacing:.1em;color:#a9a6b4;text-shadow:0 0 10px rgba(5,6,16,.9);transition:opacity 1.2s ease;padding-inline:16px;}
 body.focused #hsh{opacity:0;}
+#hsh.motto-on{pointer-events:auto;cursor:pointer;}
+#hsh.motto-on:hover{filter:brightness(1.2);}
+
 @media (max-width:760px){#hsh{bottom:calc(48px + env(safe-area-inset-bottom,0px));}}
 /* imza */
 #foot{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-inline:max(14px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;pointer-events:none;z-index:1;}
@@ -1954,13 +1957,25 @@ function updIdle(dt,t,now){const on=!current&&!tour.on&&!tween&&!REDUCED&&now-la
   idleK+=((on?1:0)-idleK)*Math.min(1,dt*(on?.5:3));
   if(on&&!controls.autoRotate)controls.autoRotate=true;
   controls.autoRotateSpeed=.06+.06*idleK;
-  {const hs=document.getElementById('hsh');if(hs)hs.style.opacity=idleK>.01?(1-idleK).toFixed(2):'';}
   if(idleK>.002){const ti=t-idleT0,off=camera.position.clone().sub(controls.target),d0=ovPos().distanceTo(OVERVIEW.target);
     const w=.5-.5*Math.cos(ti*.11);
     const want=d0*(1-.42*w),len=off.length();off.setLength(len+(want-len)*Math.min(1,dt*.6)*idleK);
     const ty=OVERVIEW.target.y+4*Math.sin(ti*.07);
     controls.target.y+=(ty-controls.target.y)*Math.min(1,dt*.4)*idleK;
     camera.position.copy(controls.target).add(off);}}
+
+/* alt satırda nefes gibi gelen mottolar */
+(function(){const el=document.getElementById('hsh');if(!el)return;const BASE=el.textContent;
+  const L=[['Kendini sev','sevgi'],['Kendini tanı','sevgi'],['Kendine inan','sevgi'],['Kendini affet','sevgi'],['Kendini dinle','sevgi'],['Nefes, an\'ı yaratmanın anahtarıdır.','simdi'],['Zihin aktifken farkında olmadan nefesimizi tutarız.','simdi'],['Geleceği, şu an\'ın farkındalığında yaratabiliriz.','fark'],['Bir şey her şeyden oluşur.','fark'],['Herkesin doğrusu kendisine ve o doğru da zamanla değişebilir.','fark'],['Başkasını anlamak mümkün değildir. Ancak kişi kendisini anlayabilir.','fark'],['Şu an kimsin?','yaratim'],['Hayalin nedir?','yaratim'],['Amacın var mı?','yaratim'],['Niyetin nedir?','yaratim'],['Kendi evrenini kur.','yaratim'],['Düşünceler sözle gerçekliğe dönüşür.','yaratim'],['Her şeyin titreşimden oluştuğunu bil.','yaratim'],['Zaman\'a zaman ver.','yaratim'],['Gelecek, şu an\'daki niyetinle ekilen tohumlardan büyür.','gelecek'],['Farkındalıkla istenilen yaratılabilir.','gelecek'],['Kendine şefkatin var mı?','kalp'],['Kendini seviyor musun?','kalp'],['Kendini tanıyor musun?','kalp'],['Olumlu bir düşünce / titreşim insanın kemiğine kadar ulaşabilir.','zihin'],['Şu an zihninin yönü ne?','zihin'],['Her an bir seçimdir.','secim'],['Önce kendinle birleş, sonra herkesle ve her şeyle.','denge'],['Zıtlıklar birbirini tamamlar.','denge'],['As within so without','denge'],['Her anın hediye olduğunu hatırla.','ruh'],['En son ne zaman çocuk gibi kahkaha attın?','ruh'],['Beden sakinken, huzurluyken rahatça iyileşebilir.','bdn'],['Sesin şifadır.','bdn'],['Atom = Hayat','efv']];
+  let i=-1,go=null,Q=[];const W8=ms=>new Promise(r=>setTimeout(r,ms));
+  el.addEventListener('click',e=>{if(go){e.stopPropagation();focus(go);}});
+  const busy=()=>document.body.classList.contains('focused')||document.body.classList.contains('touring');
+  async function run(){await W8(15000);
+    for(;;){while(busy())await W8(2000);
+      el.style.opacity='0';await W8(1200);if(!Q.length)Q=L.map((_,k)=>k).sort(()=>Math.random()-.5);i=Q.shift();el.textContent=L[i][0];go=L[i][1];{const m=BY[go];el.style.color='#'+new THREE.Color(m.vc||m.color).getHexString();}el.classList.add('motto-on');el.style.opacity='';
+      await W8(1200+6000+Math.max(0,L[i][0].length-30)*60);el.style.opacity='0';await W8(1200);el.textContent=BASE;go=null;el.style.color='';el.classList.remove('motto-on');el.style.opacity='';
+      await W8(15000);}}
+  run();})();
 function loop(){
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,sp=REDUCED?.15:1;
   if(tween){const k=Math.min(1,(performance.now()-tween.t0)/tween.dur),e=ease(k);
