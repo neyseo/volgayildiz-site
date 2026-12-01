@@ -106,6 +106,7 @@ body.focused .legend,body.focused .brand p{opacity:0;pointer-events:none;}
 .kw:hover i,.kw:focus-visible i{transform:translateX(3px);}
 .kw:focus-visible{outline:2px solid var(--c);outline-offset:3px;border-radius:4px;}
 @media (min-width:761px){#list.nw .it .lbl{white-space:nowrap;}}
+#list.nw .it.wr .lbl{white-space:normal!important;}
 .it.hd .slot,.it.nd .slot{visibility:hidden;}
 .it .lbl:has(.two){display:grid;grid-template-columns:var(--tw,auto) minmax(0,1fr);column-gap:.3em;}
 .it .lbl .in.two{display:block;}
@@ -1454,7 +1455,7 @@ const NODES = [
   ]},
 
  {id:'ruh', parent:'kalp', kind:'hub', name:'Ruhu Besleyen · Pratikler', stack:true, title:'Ruhu Besleyen Pratikler', kicker:'Ruhsal', oneCol:true, color:C.violet, vc:0x9b6fe0, pos:[-26,9,-4.5], r:2.2,
-  ring:['Sarılmak','Şükretmek','Paylaşmak','Meditasyon','Hayal kurmak','Yeni şeyler Öğrenmek','Akışta farkında olmak','Negatif Duygu sağaltımı','Söz büyüdür / Niyet / Mantra','Sosyallik / Çember / Dostlar','Çocuk gibi Kahkaha ( hayat bir oyun )','Joy: Her anın hediye olduğunu hatırlamak','Rehberlik ediliyorum – Korunuyorum – Seviliyorum'].map(t=>({t})),
+  ring:['Sarılmak','Şükretmek','Paylaşmak','Meditasyon','Hayal kurmak','Yeni şeyler Öğrenmek','Akışta farkında olmak','Negatif Duygu sağaltımı','Söz büyüdür / Niyet / Mantra',{t:'Sesin şifadır: Kendi sesinle kendini iyileştir ( Om sesi ). Farkında seçilmiş sözlerle ( mantra ) şarkı söylemek insanı iyileştirir, merkezler ve birleştirir.',wr:true},'Sosyallik / Çember / Dostlar','Çocuk gibi Kahkaha ( hayat bir oyun )','Joy: Her anın hediye olduğunu hatırlamak','Rehberlik ediliyorum – Korunuyorum – Seviliyorum'].map(t=>typeof t==='string'?{t}:t),
   panel:[]},
  {id:'ruh-ihtiyac', parent:'bdn', kind:'sub', name:'Pratikler', title:'Bedenin Temel Pratikleri', kicker:'Bedensel Alan', color:C.leaf, sc:0x96d6a4, vc:0x8a6a50, noSat:true, off:[-10.5,3,-3], r:1.25,
   ring:['Nefes Pratikleri','Su titreşimdir: İçmeden önce suya niyetini söyle; niyetin suyla birlikte bedenine geçer.','Sesin şifadır: Kendi sesinle kendini iyileştir ( Om sesi )','Sabah bedenini vuruşla uyandır, gece masajla dinlendir','Her yaşta kaslarını çalıştır ve esnet','Qi Gong pratikleriyle yaşam enerjini dengele','Güneşlenmek','Çıplak ayak topraklanmak ve Ağaca sarılmak','Terlemek','Su orucu','Dinlenmeyi hatırla: Hızlı zihnine ve yorgun bedenine şifalanması için zaman tanı ( Uyku )'].map(t=>t==='Nefes Pratikleri'?{t,go:'ruh-nefes'}:{t}),
@@ -1729,7 +1730,7 @@ function fillHolo(n){
   listEl.style.setProperty('--c',hex(n.color));
   const N=n.ring.length,cols=n.cols||((N>12&&!n.oneCol)?2:1);listEl.classList.toggle('nw',!!n.oneCol);listEl.classList.toggle('nodot',!!n.noDot);
   listEl.style.gridTemplateRows=N?`repeat(${n.rows||Math.ceil(N/cols)},auto)`:'';
-  listEl.innerHTML=n.ring.map((it,i)=>`<div class="it${it.hd?' hd':''}${it.nd?' nd':''}${it.dot?' dot':''}${it.go?' go':''}${it.more?' multi':''}"${it.go?` data-go="${it.go}" role="button" tabindex="0"`:''} style="--d:${300+i*45}ms"><span class="slot"></span><span class="lbl">${it.h?`<span class="ih">${esc(it.h)}</span>`:''}${it.kw?`<button type="button" class="kw${it.nou?' nou':''}" data-go="${it.kw}">${it.parts?pt(it.parts):esc(it.t)}<i aria-hidden="true">→</i></button>`:it.parts?pt(it.parts)+esc(it.tail||''):it.more?esc(it.t)+it.more.map(x=>'<br>'+esc(x)).join(''):it.d?(it.inline?`<b${it.tc?` style="color:${it.tc}"`:''}>${esc(it.t)}</b> <span class="in${it.two?' two':''}">${it.two?it.d.split('\n').map(esc).join('<br>'):esc(it.d)}</span>`:`<b>${esc(it.t)}</b><small>${esc(it.d)}</small>`):esc(it.t)}</span></div>`).join('');
+  listEl.innerHTML=n.ring.map((it,i)=>`<div class="it${it.hd?' hd':''}${it.nd?' nd':''}${it.dot?' dot':''}${it.go?' go':''}${it.more||it.wr?' multi':''}${it.wr?' wr':''}"${it.go?` data-go="${it.go}" role="button" tabindex="0"`:''} style="--d:${300+i*45}ms"><span class="slot"></span><span class="lbl">${it.h?`<span class="ih">${esc(it.h)}</span>`:''}${it.kw?`<button type="button" class="kw${it.nou?' nou':''}" data-go="${it.kw}">${it.parts?pt(it.parts):esc(it.t)}<i aria-hidden="true">→</i></button>`:it.parts?pt(it.parts)+esc(it.tail||''):it.more?esc(it.t)+it.more.map(x=>'<br>'+esc(x)).join(''):it.d?(it.inline?`<b${it.tc?` style="color:${it.tc}"`:''}>${esc(it.t)}</b> <span class="in${it.two?' two':''}">${it.two?it.d.split('\n').map(esc).join('<br>'):esc(it.d)}</span>`:`<b>${esc(it.t)}</b><small>${esc(it.d)}</small>`):esc(it.t)}</span></div>`).join('');
   listEl.style.removeProperty('--tw');{const bs=[...listEl.querySelectorAll('.lbl:has(.two)>b')];if(bs.length){const m=Math.max(...bs.map(b=>b.offsetWidth/(parseFloat(getComputedStyle(b).fontSize)||16)));listEl.style.setProperty('--tw',(m+.05).toFixed(2)+'em');}}
   slots=[...listEl.querySelectorAll('.slot')];rowsEl=[...listEl.querySelectorAll('.it')];
   fanG.innerHTML='';fanLines=n.ring.map(()=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('stroke',hex(n.color));l.setAttribute('stroke-width','1');l.setAttribute('opacity','0');fanG.appendChild(l);return l;});
@@ -1775,7 +1776,7 @@ function focus(id,quiet){
     sceneExt=sceneR*((n.kind==='core'||n.hidden)?2.7:1.25);
     holo.insertBefore(listEl,hBody);listEl.classList.add('inholo');holo.classList.add('withlist');placeLead();
     const need=24+2*sceneExt+48+holo.offsetWidth+16;
-    if(W<need||holo.offsetHeight>H-40||hBody.scrollHeight>hBody.clientHeight+2){listEl.classList.remove('inholo');holo.classList.remove('withlist');toPanel();}
+    if(W<need||holo.offsetHeight>H-40||holo.scrollHeight>holo.clientHeight+2||hBody.scrollHeight>hBody.clientHeight+2){listEl.classList.remove('inholo');holo.classList.remove('withlist');toPanel();}
   }
   const pw=holo.offsetWidth,ph=holo.offsetHeight,{sx,sy}=ringScale(),aspect=W/H;
   let dist;
