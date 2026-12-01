@@ -1970,9 +1970,9 @@ function updIdle(dt,t,now){const on=!current&&!tour.on&&!tween&&!REDUCED&&now-la
   let i=-1,go=null,Q=[];const W8=ms=>new Promise(r=>setTimeout(r,ms));
   el.addEventListener('click',e=>{if(go){e.stopPropagation();focus(go);}});
   const busy=()=>document.body.classList.contains('focused')||document.body.classList.contains('touring');
-  async function run(){await W8(15000);
+  async function run(){await W8(3300);
     for(;;){while(busy())await W8(2000);
-      el.style.opacity='0';await W8(1200);if(!Q.length)Q=L.map((_,k)=>k).sort(()=>Math.random()-.5);i=Q.shift();el.textContent=L[i][0];go=L[i][1];{const m=BY[go];el.style.color='#'+new THREE.Color(m.vc||m.color).getHexString();}el.classList.add('motto-on');el.style.opacity='';
+      el.style.opacity='0';await W8(1200);if(!Q.length){Q=L.map((_,k)=>k);for(let k=Q.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[Q[k],Q[j]]=[Q[j],Q[k]];}if(i<0){const f=L.findIndex(x=>x[0]==='Kendini tanıyor musun?');Q=[f].concat(Q.filter(k=>k!==f));}}i=Q.shift();el.textContent=L[i][0];go=L[i][1];{const m=BY[go];el.style.color='#'+new THREE.Color(m.vc||m.color).getHexString();}el.classList.add('motto-on');el.style.opacity='';
       await W8(1200+6000+Math.max(0,L[i][0].length-30)*60);el.style.opacity='0';await W8(1200);el.textContent=BASE;go=null;el.style.color='';el.classList.remove('motto-on');el.style.opacity='';
       await W8(15000);}}
   run();})();
