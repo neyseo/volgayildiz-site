@@ -111,6 +111,7 @@ body.focused .legend,body.focused .brand p{opacity:0;pointer-events:none;}
 .it .lbl:has(.two){display:grid;grid-template-columns:var(--tw,auto) minmax(0,1fr);column-gap:.3em;}
 .it .lbl .in.two{display:block;}
 .it.hd.dot .slot{visibility:visible;}
+.it.hd.dot.hdv .slot{visibility:hidden;}
 .it.hd.dot .lbl{font-size:21px!important;font-weight:800;letter-spacing:.02em;text-transform:none;color:var(--ink);opacity:1;}
 .label .stk{display:block;text-align:center;line-height:1.15;}
 #list.nodot .slot{visibility:hidden;width:0!important;margin:0!important;}
@@ -1469,12 +1470,12 @@ const NODES = [
   ring:['Nefes Pratikleri','Su titreşimdir: İçmeden önce suya niyetini söyle; niyetin suyla birlikte bedenine geçer.','Sesin şifadır: Kendi sesinle kendini iyileştir ( Om sesi )','Sabah bedenini vuruşla uyandır, gece masajla dinlendir','Her yaşta kaslarını çalıştır ve esnet','Qi Gong pratikleriyle yaşam enerjini dengele','Güneşlenmek','Çıplak ayak topraklanmak ve Ağaca sarılmak','Terlemek','Su orucu','Dinlenmeyi hatırla: Hızlı zihnine ve yorgun bedenine şifalanması için zaman tanı ( Uyku )'].map(t=>t==='Nefes Pratikleri'?{t,go:'ruh-nefes'}:{t}),
   panel:[]},
  {id:'ruh-nefes', parent:'ruh-ihtiyac', kind:'sub', hidden:true, host:'ruh-ihtiyac', noLink:true, name:'Nefes Çeşitleri', kicker:'Bedensel', color:C.leaf, off:[0,0,0], r:1.25,
-  ring:[{t:'İhtiyaca Göre Nefes',hd:true,dot:true},...[['Meditasyon','burundan kısa, ağızdan uzun','#C9A0FF'],['Sıkıntıyı serbest bırakır','ağızdan uzun al ve uzun ver','#7FB8FF'],['Topraklanma ve beden bağlantısı','ağızdan O şeklinde al ver','#7DE39A'],['Enerji artışı','ağızdan nefes alıp vermek','#FFE066'],['Coşku ve enerjiyi artırır','burundan hızlı al-ver','#FFA552'],['Anında neşe','ağızdan nefes alıp vererek ıslık çal','#FF6B6B']].map(([t,d,tc])=>({t:t+':',d,tc,inline:true,nd:true}))],
+  ring:[{t:'İhtiyaca Göre Nefes',hd:true,dot:true,hdv:true},...[['Meditasyon','burundan kısa, ağızdan uzun','#C9A0FF'],['Sıkıntıyı serbest bırakır','ağızdan uzun al ve uzun ver','#7FB8FF'],['Topraklanma ve beden bağlantısı','ağızdan O şeklinde al ver','#7DE39A'],['Enerji artışı','ağızdan nefes alıp vermek','#FFE066'],['Coşku ve enerjiyi artırır','burundan hızlı al-ver','#FFA552'],['Anında neşe','ağızdan nefes alıp vererek ıslık çal','#FF6B6B']].map(([t,d,tc])=>({t:t+':',d,tc,inline:true,nd:true}))],
   panel:[{t:'quote', lead:true, top:true, h:'Nefesin İki Yönü', hb:true, text:'İçe nefes toplar, dışa nefes bırakır. Nefesi tam vermek, almak kadar önemlidir.'},
-   {t:'quote', lead:true, top:true, h:'1. An\'a dönüş nefesi', hb:true, text:'Gözler kapalı; göğsü sıkıştırmadan, zorlamadan, sessizce alınan sakin ve derin bir nefes. Bebek gibi doğal. Nerede olduğunu fark edip an\'a gelirsin.'},
-   {t:'quote', lead:true, top:true, h:'2. Nefes meditasyonu', hb:true, text:'Nefesi değiştirmeden, sadece izlemek.'},
+   {t:'quote', lead:true, top:true, h:'1. Her an alabileceğin nefes', hb:true, text:'Gözler kapalı; göğsü sıkıştırmadan, zorlamadan, sessizce alınan sakin ve derin bir nefes. Bebek gibi doğal.'},
+   {t:'quote', lead:true, top:true, h:'2. Meditasyon', hb:true, text:'Dünyada birçok farklı meditasyon türü vardır. Hangisi sana uygunsa onu seç.'},
    {t:'quote', lead:true, top:true, h:'3. Nefes egzersizleri', hb:true, text:'Nefesi bilinçli yönlendirmek: diyaframı şişirmek ve içeri çekmek, karın nefesi, ateş nefesi…'},
-   {t:'quote', h:'4. Şifa nefes yolculuğu', hb:true, text:'Nefes almanın ötesinde, yaklaşık 1 saatlik rehberli bir yolculuk. Geçmiş travmaları ve sıkışmış duyguları çözmek için yapılır.'}]},
+   {t:'quote', h:'4. Biodynamic Breathwork Trauma Release System', hb:true, text:'Nefes almanın ötesinde, yaklaşık 1 saatlik rehberli bir yolculuk. Geçmiş travmaları ve sıkışmış duyguları çözmek için yapılır.'}]},
 
  {id:'zhn', parent:'zihin', kind:'hub', name:'Niyetten Gerçeğe', title:'Niyetten Gerçeğe', kicker:'Zihinsel', color:C.teal, sc:0x86d0cb, pos:[26,10,-6], r:2.2,
   ring:[{t:'Farkındalık > Kabullenme > İnanarak pratik > Zaman\'a zaman vermek'}],
@@ -1917,7 +1918,7 @@ function fillHolo(n){
   listEl.style.setProperty('--c',hex(n.color));
   const N=n.ring.length,cols=n.cols||((N>12&&!n.oneCol)?2:1);listEl.classList.toggle('nw',!!n.oneCol);listEl.classList.toggle('nodot',!!n.noDot);
   listEl.style.gridTemplateRows=N?`repeat(${n.rows||Math.ceil(N/cols)},auto)`:'';
-  listEl.innerHTML=n.ring.map((it,i)=>`<div class="it${it.hd?' hd':''}${it.nd?' nd':''}${it.dot?' dot':''}${it.go?' go':''}${it.more||it.wr?' multi':''}${it.wr?' wr':''}"${it.go?` data-go="${it.go}" role="button" tabindex="0"`:''} style="--d:${300+i*45}ms"><span class="slot"></span><span class="lbl">${it.h?`<span class="ih">${esc(it.h)}</span>`:''}${it.kw?`<button type="button" class="kw${it.nou?' nou':''}" data-go="${it.kw}">${it.parts?pt(it.parts):esc(it.t)}<i aria-hidden="true">→</i></button>`:it.parts?pt(it.parts)+esc(it.tail||''):it.more?esc(it.t)+it.more.map(x=>'<br>'+esc(x)).join(''):it.d?(it.inline?`<b${it.tc?` style="color:${it.tc}"`:''}>${esc(it.t)}</b> <span class="in${it.two?' two':''}">${it.two?it.d.split('\n').map(esc).join('<br>'):esc(it.d)}</span>`:`<b>${esc(it.t)}</b><small>${esc(it.d)}</small>`):esc(it.t)}</span></div>`).join('');
+  listEl.innerHTML=n.ring.map((it,i)=>`<div class="it${it.hd?' hd':''}${it.nd?' nd':''}${it.dot?' dot':''}${it.hdv?' hdv':''}${it.go?' go':''}${it.more||it.wr?' multi':''}${it.wr?' wr':''}"${it.go?` data-go="${it.go}" role="button" tabindex="0"`:''} style="--d:${300+i*45}ms"><span class="slot"></span><span class="lbl">${it.h?`<span class="ih">${esc(it.h)}</span>`:''}${it.kw?`<button type="button" class="kw${it.nou?' nou':''}" data-go="${it.kw}">${it.parts?pt(it.parts):esc(it.t)}<i aria-hidden="true">→</i></button>`:it.parts?pt(it.parts)+esc(it.tail||''):it.more?esc(it.t)+it.more.map(x=>'<br>'+esc(x)).join(''):it.d?(it.inline?`<b${it.tc?` style="color:${it.tc}"`:''}>${esc(it.t)}</b> <span class="in${it.two?' two':''}">${it.two?it.d.split('\n').map(esc).join('<br>'):esc(it.d)}</span>`:`<b>${esc(it.t)}</b><small>${esc(it.d)}</small>`):esc(it.t)}</span></div>`).join('');
   listEl.style.removeProperty('--tw');{const bs=[...listEl.querySelectorAll('.lbl:has(.two)>b')];if(bs.length){const m=Math.max(...bs.map(b=>b.offsetWidth/(parseFloat(getComputedStyle(b).fontSize)||16)));listEl.style.setProperty('--tw',(m+.05).toFixed(2)+'em');}}
   slots=[...listEl.querySelectorAll('.slot')];rowsEl=[...listEl.querySelectorAll('.it')];
   fanG.innerHTML='';fanLines=n.ring.map(()=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('stroke',hex(n.color));l.setAttribute('stroke-width','1');l.setAttribute('opacity','0');fanG.appendChild(l);return l;});
