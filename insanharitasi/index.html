@@ -1846,7 +1846,7 @@ function updMarble(dt,t){MARBLE.list.forEach(m=>{const op=m.glass.opacity;if(m.g
 
 /* deneme: 3 boyutlu Denge (yüzeyi yin-yang olan yarı saydam misket) */
 const DENGE3={};
-(function(){const n=BY.denge,o=O.denge;if(!n||!o)return;
+(function(){const n=BY.denge,o=O.denge;if(!n||!o)return;n.noSat=true;
   const m=new THREE.Mesh(sphereGeo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{op:{value:.95},Ld:{value:new THREE.Vector3(0,1,0)},bk:{value:0}},
     vertexShader:'varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){vP=position;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
     fragmentShader:`uniform float op;uniform vec3 Ld;uniform float bk;varying vec3 vP;varying vec3 vN;varying vec3 vV;
