@@ -22,3 +22,14 @@
   for = "/images/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# İnsan Haritası yeni adres
+[[redirects]]
+  from = "/insan-haritasi"
+  to = "/insanharitasi/"
+  status = 301
+
+[[redirects]]
+  from = "/insan-haritasi/*"
+  to = "/insanharitasi/"
+  status = 301
