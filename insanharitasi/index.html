@@ -1774,7 +1774,7 @@ function makeMarble(id,mode){const n=BY[id],o=O[id];if(!n||!o)return;n.noSat=tru
     const fl=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),fm);fl.renderOrder=4;camFace(fl);o.mesh.add(fl);
     net={sun:{core,core2,fm}};}
   if(mode==='now'){ // Şu an: tamamen berrak; tek ışık noktası nefes alır, verişte ince halka yayılır
-    stars.visible=false;deep.visible=false;glass.uniforms.c.value=new THREE.Color(0xffffff);o.rings.forEach(r=>{r.o.visible=false;r.b=0;});
+    stars.visible=false;deep.visible=false;glass.uniforms.c.value=new THREE.Color(0xffc070);glass.uniforms.br.value=3.4;glass.userData.noSh=true;o.rings.forEach(r=>{r.o.visible=false;r.b=0;});
     const core=new THREE.Sprite(new THREE.SpriteMaterial(additive({map:GLOW,color:0xfff6e6,opacity:1})));core.scale.setScalar(.5);core.renderOrder=2;inner.add(core);
     const rm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{R:{value:0},A:{value:0},op:{value:.95}},
       vertexShader:'varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -1881,7 +1881,7 @@ const TRIG=[];(function(){const n=BY.efv;if(!n||!n.triG)return;n.triG.children.f
     vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
     fragmentShader:'uniform vec3 c;uniform vec3 Ld;uniform float op;varying vec3 vN;varying vec3 vV;void main(){vec3 N=normalize(vN),V=normalize(vV);float f=1.-max(dot(N,V),0.);float rim=pow(f,2.2);float k=mix(1.,.25,smoothstep(-.15,.75,dot(N,normalize(Ld))));rim*=k;gl_FragColor=vec4(c*(.95+rim*.9),(.62+rim*.38)*op);}'});
   m.renderOrder=3;TRIG.push(m);});
-  n.triG.children.forEach(x=>{if(x.isSprite){x.material.map=GLOW_SOFT;x.material.needsUpdate=true;x.material.opacity*=1.1;x.scale.setScalar(2.1);}});O.efv.hb=0;O.efv.halo.visible=false;})();MARBLE.list.forEach(m=>{if(m.o!==O.sevgi)m.glass.uniforms.sh.value=1;});
+  n.triG.children.forEach(x=>{if(x.isSprite){x.material.map=GLOW_SOFT;x.material.needsUpdate=true;x.material.opacity*=1.1;x.scale.setScalar(2.1);}});O.efv.hb=0;O.efv.halo.visible=false;})();MARBLE.list.forEach(m=>{if(m.o!==O.sevgi&&!m.glass.userData.noSh)m.glass.uniforms.sh.value=1;});
 
 /* ---------- ETİKETLER ---------- */
 const labelsEl=document.getElementById('labels');
