@@ -1423,7 +1423,8 @@ const NODES = [
    {t:'quote', text:'İnsanın en büyük gücü an\'ı yaratabilmesidir. Bunun için an\'ın farkındalığına, farkındalık için de nefese ihtiyaç duyar. **Nefes, an\'ı yaratmanın anahtarıdır.**'},
    {t:'quote', text:'Zaman: Her şeyin şu an\'da var olduğunu algılayıp kabullendiğinde an\'ı yaşayabilirsin. An\'a vardığında geçmişin ve geleceğin de yalnızca şu an\'da var olduğunu anlarsın.'},
    {t:'quote', text:'Zihin aktifken farkında olmadan nefesimizi tutarız.'}
-  ]},
+  ],
+  links:[{go:'ruh-nefes', label:'Nefes Çeşitleri', note:''}]},
  {id:'fark', parent:'simdi', kind:'trio', hidden:true, host:'simdi', name:'Farkındalık', kicker:'Şu an · Nefes · Farkındalık', color:0xfff0c2, pos:[0,5.6,0], r:2.5, noLink:true,
   panel:[{t:'quotes', items:['Geleceği, şu an\'ın farkındalığında yaratabiliriz.','Bir şey her şeyden oluşur.','Herkesin doğrusu kendisine ve o doğru da zamanla değişebilir.','Başkasını anlamak mümkün değildir. Ancak kişi kendisini anlayabilir.']}],
   links:[{go:'yaratim', label:'Nasıl yaratıyoruz?', note:'Yaratmaya geç'}]},
@@ -1469,7 +1470,11 @@ const NODES = [
   panel:[]},
  {id:'ruh-nefes', parent:'ruh-ihtiyac', kind:'sub', hidden:true, host:'ruh-ihtiyac', noLink:true, name:'Nefes Çeşitleri', kicker:'Bedensel', color:C.leaf, off:[0,0,0], r:1.25,
   ring:[{t:'İhtiyaca Göre Nefes',hd:true,dot:true},...[['Meditasyon','burundan kısa, ağızdan uzun','#C9A0FF'],['Sıkıntıyı serbest bırakır','ağızdan uzun al ve uzun ver','#7FB8FF'],['Topraklanma ve beden bağlantısı','ağızdan O şeklinde al ver','#7DE39A'],['Enerji artışı','ağızdan nefes alıp vermek','#FFE066'],['Coşku ve enerjiyi artırır','burundan hızlı al-ver','#FFA552'],['Anında neşe','ağızdan nefes alıp vererek ıslık çal','#FF6B6B']].map(([t,d,tc])=>({t:t+':',d,tc,inline:true,nd:true}))],
-  panel:[{t:'quote', lead:true, h:'Nefesin İki Yönü', hb:true, text:'İçe nefes toplar, dışa nefes bırakır. Nefesi tam vermek, almak kadar önemlidir.'}]},
+  panel:[{t:'quote', lead:true, top:true, h:'Nefesin İki Yönü', hb:true, text:'İçe nefes toplar, dışa nefes bırakır. Nefesi tam vermek, almak kadar önemlidir.'},
+   {t:'quote', lead:true, top:true, h:'1. An\'a dönüş nefesi', hb:true, text:'Gözler kapalı; göğsü sıkıştırmadan, zorlamadan, sessizce alınan sakin ve derin bir nefes. Bebek gibi doğal. Nerede olduğunu fark edip an\'a gelirsin.'},
+   {t:'quote', lead:true, top:true, h:'2. Nefes meditasyonu', hb:true, text:'Nefesi değiştirmeden, sadece izlemek.'},
+   {t:'quote', lead:true, top:true, h:'3. Nefes egzersizleri', hb:true, text:'Nefesi bilinçli yönlendirmek: diyaframı şişirmek ve içeri çekmek, karın nefesi, ateş nefesi…'},
+   {t:'quote', h:'4. Şifa nefes yolculuğu', hb:true, text:'Nefes almanın ötesinde, yaklaşık 1 saatlik rehberli bir yolculuk. Geçmiş travmaları ve sıkışmış duyguları çözmek için yapılır.'}]},
 
  {id:'zhn', parent:'zihin', kind:'hub', name:'Niyetten Gerçeğe', title:'Niyetten Gerçeğe', kicker:'Zihinsel', color:C.teal, sc:0x86d0cb, pos:[26,10,-6], r:2.2,
   ring:[{t:'Farkındalık > Kabullenme > İnanarak pratik > Zaman\'a zaman vermek'}],
@@ -1852,15 +1857,23 @@ const DENGE3={};
   o.g.add(m);DENGE3.m=m;DENGE3.bm=bm;
   o.mesh.visible=false;
 })();
+function updTri(){if(!TRIG.length)return;const o=O.efv;_sv.copy(BY.sevgi.P).sub(BY.efv.P).normalize().transformDirection(camera.matrixWorldInverse);TRIG.forEach(m=>{m.material.uniforms.Ld.value.copy(_sv);m.material.uniforms.op.value=Math.min(1,o.dim==null?1:o.dim);});}
 function updDenge3(dt,t){if(!DENGE3.m)return;const u=DENGE3.m.material.uniforms;u.op.value=O.denge.mesh.material.opacity;DENGE3.bm.uniforms.op.value=u.op.value;
-  DENGE3.m.rotation.y=t*.25;DENGE3.m.rotation.x=Math.sin(t*.2)*.25;
+  DENGE3.m.quaternion.setFromAxisAngle(DENGE3.ax||(DENGE3.ax=new THREE.Vector3(1,1,0).normalize()),t*.25);
   _sv.copy(BY.sevgi.P).sub(BY.denge.P).normalize();u.Ld.value.copy(_sv).transformDirection(camera.matrixWorldInverse);}
 ['kalp','zihin','gecmis','gelecek'].forEach(id=>makeMarble(id,'mind'));makeMarble('zhn','earth');makeMarble('ruh','earth');makeMarble('ruh-ihtiyac','earth');makeMarble('beden-ihtiyac','earth');makeMarble('sevgi','sun');
 NODES.forEach(n=>{const q=O[n.id];if(!q)return;q.sats.forEach(st=>{if(!st.mini)return;const c=new THREE.Color(n.vc||n.color);
   st.mini.children[0].material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:c}},
     vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
     fragmentShader:'uniform vec3 c;varying vec3 vN;varying vec3 vV;void main(){float f=1.-max(dot(normalize(vN),normalize(vV)),0.);float a=min(1.,.6+.15*f+smoothstep(.55,1.,f)*.3);gl_FragColor=vec4(c*(.85+.5*f),a);}'});
-  st.mini.children[1].material.opacity=.55;});});window.__O=O;NODES.forEach(n=>{const q=O[n.id];if(!q||!q.halo)return;q.halo.material.map=GLOW_SOFT;q.halo.material.needsUpdate=true;q.hb*=.9*(n.id==='sevgi'?.8:1.25);});O.sevgi.rings.forEach(r=>{r.o.visible=false;});makeMarble('simdi','now');makeMarble('bdn','earth');MARBLE.list.forEach(m=>{if(m.o!==O.sevgi)m.glass.uniforms.sh.value=1;});
+  st.mini.children[1].material.opacity=.55;});});window.__O=O;NODES.forEach(n=>{const q=O[n.id];if(!q||!q.halo)return;q.halo.material.map=GLOW_SOFT;q.halo.material.needsUpdate=true;q.hb*=.9*(n.id==='sevgi'?.8:1.25);});O.sevgi.rings.forEach(r=>{r.o.visible=false;});makeMarble('simdi','now');makeMarble('bdn','earth');
+/* Temel Üçleme: renkli cam boncuklar */
+const TRIG=[];(function(){const n=BY.efv;if(!n||!n.triG)return;n.triG.children.forEach(m=>{if(!m.isMesh)return;const c=m.material.color.clone();
+  m.material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:c},Ld:{value:new THREE.Vector3(0,1,0)},op:{value:1}},
+    vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform vec3 c;uniform vec3 Ld;uniform float op;varying vec3 vN;varying vec3 vV;void main(){vec3 N=normalize(vN),V=normalize(vV);float f=1.-max(dot(N,V),0.);float rim=pow(f,2.2);float k=mix(1.,.25,smoothstep(-.15,.75,dot(N,normalize(Ld))));rim*=k;gl_FragColor=vec4(c*(.95+rim*.9),(.62+rim*.38)*op);}'});
+  m.renderOrder=3;TRIG.push(m);});
+  n.triG.children.forEach(x=>{if(x.isSprite){x.material.map=GLOW_SOFT;x.material.needsUpdate=true;x.material.opacity*=1.1;x.scale.setScalar(2.1);}});O.efv.hb=0;O.efv.halo.visible=false;})();MARBLE.list.forEach(m=>{if(m.o!==O.sevgi)m.glass.uniforms.sh.value=1;});
 
 /* ---------- ETİKETLER ---------- */
 const labelsEl=document.getElementById('labels');
@@ -2344,7 +2357,7 @@ function loop(){
   if(BY.efv.triG&&!REDUCED)BY.efv.triG.rotation.z=t*.35;
   {const MZ=Math.min(1,Math.max(.3,ovPos().distanceTo(OVERVIEW.target)/camera.position.distanceTo(controls.target))).toFixed(3);tmp2.copy(BY.sevgi.P).addScaledVector(up,BY.sevgi.r+4);toScreen(tmp2,sA);MUP.style.transform=`translate(${sA.x.toFixed(1)}px,${sA.y.toFixed(1)}px) translate(-50%,-50%) scale(${MZ})`;MUP.style.visibility=sA.z<1?'visible':'hidden';MUP.style.opacity=sA.y<92?'0':'';
    tmp2.copy(BY.bdn.P).addScaledVector(up,-(BY.bdn.r+7.1));toScreen(tmp2,sA);MDN.style.transform=`translate(${sA.x.toFixed(1)}px,${sA.y.toFixed(1)}px) translate(-50%,-50%) scale(${MZ})`;MDN.style.visibility=sA.z<1?'visible':'hidden';MDN.style.opacity=sA.y>H-95?'0':'';}
-  updLinks(dt,t);updMarble(dt,t);updDenge3(dt,t);renderFrame(dt);
+  updLinks(dt,t);updMarble(dt,t);updDenge3(dt,t);updTri();renderFrame(dt);
   requestAnimationFrame(loop);
 }
 loop();
