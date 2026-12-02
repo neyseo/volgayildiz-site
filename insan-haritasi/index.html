@@ -1405,7 +1405,7 @@ const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const NODES = [
  {id:'sevgi', kind:'trio', shape:'star', name:'Sevgi', kicker:'Kaynak · Çıkış noktamız', color:0xffb8cf, sc:0xffa63a, pos:[0,18,0], r:2.5, noLink:true,
   panel:[
-   {t:'quote', h:'Sevgi > Zıtlık > Denge > Şu an > Nefes > Farkındalık', hb:true, text:'Sevgiden zıtlıklar dünyasına geliriz; hayat bu zıtlıklarla var olur ve bu yüzden hayatımız boyunca dengeyi ararız. Dengede olabilmek için Şu an\'da olmamız gerekir. Şu an\'da olabilmek için de Nefes\'e ihtiyacımız vardır. Nefes\'le de şu anın farkındalığına varırız; bu farkındalıkla da an\'ı yaratırız.'},
+   {t:'quote', h:'Sevgi > Zıtlık > Denge > Şu an > Nefes > Farkındalık', hb:true, text:'Sevgiden zıtlıklar dünyasına geliriz; hayat bu zıtlıklarla var olur ve bu yüzden hayatımız boyunca dengeyi ararız. Dengede olabilmek için Şu anda olmamız gerekir. Şu anda olabilmek için de Nefese ihtiyacımız vardır. Nefesle de şu anın farkındalığına varırız; bu farkındalıkla da anı yaratırız.'},
    {t:'quote', h:'Motto:', hb:true, text:'Kendini sev\nKendini tanı\nKendine inan\nKendini affet\nKendini dinle ( hisset )'}
   ]},
  {id:'efv', parent:'sevgi', kind:'trio', shape:'wave', name:'Temel Üçleme', title:'Hayatın Temel Üçlemesi', kicker:'Hayatın Temel Üçlemesi', color:0xffd2e0, pos:[0,-4.3,0], r:1.6, tri:true, noLink:true,
@@ -1421,25 +1421,25 @@ const NODES = [
   links:[{go:'ses', label:'Sesin Şifası', note:''}]},
  {id:'simdi', kind:'core', name:'Şu an · Nefes', stack:true, kicker:'Merkez · Dengenin tam ortası', color:C.gold, sc:0xfff4e4, pos:[0,5.6,0], r:1.9, noLink:true, breath:true,
   panel:[
-   {t:'quote', text:'Şu an\'a giden yol:\nNefes > Şu an > [[Farkındalık|fark]]'},
-   {t:'quote', text:'İnsanın en büyük gücü an\'ı yaratabilmesidir. Bunun için an\'ın farkındalığına, farkındalık için de nefese ihtiyaç duyar. **Nefes, an\'ı yaratmanın anahtarıdır.**'},
-   {t:'quote', text:'Zaman: Her şeyin şu an\'da var olduğunu algılayıp kabullendiğinde an\'ı yaşayabilirsin. An\'a vardığında geçmişin ve geleceğin de yalnızca şu an\'da var olduğunu anlarsın.'},
+   {t:'quote', text:'Şu ana giden yol:\nNefes > Şu an > [[Farkındalık|fark]]'},
+   {t:'quote', text:'İnsanın en büyük gücü anı yaratabilmesidir. Bunun için anın farkındalığına, farkındalık için de nefese ihtiyaç duyar. **Nefes, anı yaratmanın anahtarıdır.**'},
+   {t:'quote', text:'Zaman: Her şeyin şu anda var olduğunu algılayıp kabullendiğinde anı yaşayabilirsin. Ana vardığında geçmişin ve geleceğin de yalnızca şu anda var olduğunu anlarsın.'},
    {t:'quote', text:'Zihin aktifken farkında olmadan nefesimizi tutarız.'}
   ],
   links:[{go:'ruh-nefes', label:'Nefes Pratikleri', note:''}]},
  {id:'fark', parent:'simdi', kind:'trio', hidden:true, host:'simdi', name:'Farkındalık', kicker:'Şu an · Nefes · Farkındalık', color:0xfff0c2, pos:[0,5.6,0], r:2.5, noLink:true,
-  panel:[{t:'quotes', items:['Geleceği, şu an\'ın farkındalığında yaratabiliriz.','Bir şey her şeyden oluşur.','Herkesin doğrusu kendisine ve o doğru da zamanla değişebilir.','Başkasını anlamak mümkün değildir. Ancak kişi kendisini anlayabilir.']}],
+  panel:[{t:'quotes', items:['Geleceği, şu anın farkındalığında yaratabiliriz.','Bir şey her şeyden oluşur.','Herkesin doğrusu kendisine ve o doğru da zamanla değişebilir.','Başkasını anlamak mümkün değildir. Ancak kişi kendisini anlayabilir.']}],
   links:[{go:'yaratim', label:'Nasıl yaratıyoruz?', note:'Yaratmaya geç'}]},
  {id:'yaratim', parent:'fark', kind:'trio', hidden:true, host:'simdi', name:'Nasıl yaratıyoruz?', kicker:'Yaratım', color:0xffcf85, pos:[0,5.6,0], r:2.5, noLink:true,
-  panel:[{t:'quote', text:'Şu an kimsin?\nHayalin? / Amacın? / Niyetin?'},{t:'quote', text:'Kendi evrenini kur: Niyetlerini sesle, sevgiyle ve hayal kurarak pratik et.'},{t:'quote', text:'Düşünce > Söz > Gerçeklik\n( düşünce söze dönüşür, söz gerçekliğe )'},{t:'quote', text:'Her şeyin titreşimden yaratıldığını unutma.'},{t:'quote', text:'Zaman\'a zaman ver.'}],
+  panel:[{t:'quote', text:'Şu an kimsin?\nHayalin? / Amacın? / Niyetin?'},{t:'quote', text:'Kendi evrenini kur: Niyetlerini sesle, sevgiyle ve hayal kurarak pratik et.'},{t:'quote', text:'Düşünce > Söz > Gerçeklik\n( düşünce söze dönüşür, söz gerçekliğe )'},{t:'quote', text:'Her şeyin titreşimden yaratıldığını unutma.'},{t:'quote', text:'Zamana zaman ver.'}],
   links:[{go:'zhn', label:'Niyetten Gerçeğe', note:'Zihinsel'},{go:'sevgi', label:'Sevgi', note:'Kaynak'}]},
  {id:'gecmis', parent:'simdi', kind:'trio', name:'Geçmiş', kicker:'Zaman Ekseni', color:0xc9b8ff, vc:0xc9c4bb, pos:[-14,5.6,0], r:1.9, noLink:true,
   panel:[
    {t:'quote', text:'Değişebilir'},
-   {t:'quote', text:'Geçmişteki duygusal yükün kısmen boşaltılması ile şu an\'da daha hafif hissederiz ve bunun verdiği güçle, niyetimiz ve sözlerimiz aracılığıyla yarını istediğimiz gibi yaratabiliriz.'}
+   {t:'quote', text:'Geçmişteki duygusal yükün kısmen boşaltılması ile şu anda daha hafif hissederiz ve bunun verdiği güçle, niyetimiz ve sözlerimiz aracılığıyla yarını istediğimiz gibi yaratabiliriz.'}
   ]},
  {id:'gelecek', parent:'simdi', kind:'trio',  name:'Gelecek', kicker:'Zaman Ekseni', color:0xffc98a, vc:0xf2a48c, pos:[14,5.6,0], r:1.9, noLink:true,
-  panel:[{t:'quote', text:'Farkındalıkla istenilen yaratılabilir. Geleceğe dair kaygı ve beklenti, şu an\'ın enerjisini tüketir. Gelecek, şu an\'da niyetle ekilen tohumlardan büyür.'}],
+  panel:[{t:'quote', text:'Farkındalıkla istenilen yaratılabilir. Geleceğe dair kaygı ve beklenti, şu anın enerjisini tüketir. Gelecek, şu anda niyetle ekilen tohumlardan büyür.'}],
   links:[{go:'zhn', label:'Niyetten Gerçeğe', note:'Zihinsel'}]},
  {id:'kalp', parent:'simdi', kind:'trio', name:'Kalp', kicker:'İç Mekanizma · Karar Veren', color:C.rose, vc:0xe2523e, pos:[-10,-11.9,0], r:1.9, noLink:true,
   panel:[{t:'quote', h:'Kalbin nasıl?', hb:true, text:'Kendine şefkatin var mı?\nKendini seviyor musun?\nKendini tanıyor musun?'},{t:'quote', text:'Kırma - Kırılma'}],
@@ -1485,8 +1485,8 @@ const NODES = [
   links:[{go:'ses', label:'Sesin Şifası', note:''}]},
 
  {id:'zhn', parent:'zihin', kind:'hub', name:'Niyetten Gerçeğe', title:'Niyetten Gerçeğe', kicker:'Zihinsel', color:C.teal, sc:0x86d0cb, pos:[26,10,-6], r:2.2,
-  ring:[{t:'Farkındalık > Kabullenme > İnanarak pratik > Zaman\'a zaman vermek'}],
-  panel:[{t:'quote', text:'Öncelikle durumu fark ederiz, sonra kabulleniriz, sonra değiştirmek için inanarak pratik ederiz ( sözle + fiziksel + hayal ederek ) ve bu pratikleri uygularken zaman\'a zaman veririz.'},{t:'quote', text:'Her şey pratik.'}]},
+  ring:[{t:'Farkındalık > Kabullenme > İnanarak pratik > Zamana zaman vermek'}],
+  panel:[{t:'quote', text:'Öncelikle durumu fark ederiz, sonra kabulleniriz, sonra değiştirmek için inanarak pratik ederiz ( sözle + fiziksel + hayal ederek ) ve bu pratikleri uygularken zamana zaman veririz.'},{t:'quote', text:'Her şey pratik.'}]},
  {id:'secim', parent:'zihin', kind:'trio', hidden:true, host:'zihin', noLink:true, name:'Zihin & Seçimler', kicker:'Zihin', color:C.amber, pos:[10,-11.9,0], r:1.9,
   panel:[{t:'quotes', items:['Her an bir seçimdir.','Seçimler ise bilinçaltının nasıl kodlandığı ile alakalıdır.','Genlerden gelenler sadece çıkış noktasıdır; etkileri değişebilir.','Zihin sonsuz bir evren olduğundan dolayı kaosa açıktır.']}]},
 
@@ -2011,7 +2011,7 @@ const TOUR=[
  {hl:['sevgi'],title:'Sevgi',c:0xff8126,t:[0,11,0],p:[0,14,44],text:"Her şey sevgiyle başlar. Sevgiden zıtlıklar dünyasına geliriz ve hayat bu zıtlıklarla var olur."},
  {hl:['sevgi','efv','simdi'],title:'Enerji · Titreşim · Frekans',c:0xffd2e0,t:[0,6,0],p:[0,8,46],text:"Sevgi bir enerjidir. Evrendeki tüm formlar ve varlıklar enerji, frekans ve titreşimden yaratılmıştır."},
  {hl:['gecmis','gelecek','kalp','zihin','denge'],title:'Zıtlıklar ve Denge',c:0xf4f1ea,t:[0,-2,0],p:[0,0,56],text:"Zıtlıklar olmadan hayat var olamaz. Gece ile gündüz, eril ile dişil… Ve bu zıtlıkların tam ortasında denge vardır."},
- {hl:['simdi'],title:'Şu an · Nefes',c:0xfff4e4,t:[0,5.6,0],p:[0,8,22],text:"Dengede olabilmek için şu an'da olmamız gerekir. Şu an'a gelmenin yolu da nefesten geçer. Nefes aldıkça farkındalığa varırız."},
+ {hl:['simdi'],title:'Şu an · Nefes',c:0xfff4e4,t:[0,5.6,0],p:[0,8,22],text:"Dengede olabilmek için şu anda olmamız gerekir. Şu ana gelmenin yolu da nefesten geçer. Nefes aldıkça farkındalığa varırız."},
  {hl:['simdi'],title:'Farkındalık',c:0xfff0c2,t:[0,5.6,0],p:[0,7,17],text:"Bu farkındalıkla kendine sorabilirsin: Şu an kimsin? Yarın ne istiyorsun? Hayalin, amacın, niyetin nedir?"},
  {hl:['gecmis','simdi','gelecek'],title:'Yaratım',c:0xffcf85,t:[0,5.6,0],p:[0,8,42],text:"Geçmiş değişebilir, gelecek ise farkındalıkla yaratılabilir. Niyetini sesle, sevgiyle ve hayal ederek pratik edebilirsin. Ve zaman'a zaman verirsin, beklentisiz."},
  {hl:['efv'].concat(CLUSTER),title:'Hayatın Temel Üçlemesi',c:0xffd2e0,t:[0,0,0],p:[0,12,100],tri:true,text:"Sevgiden doğan enerji titreşti ve forma büründü. Düşünce söze, söz gerçekliğe dönüştü. Hayat da hep üçlerle akar: doğum, yaşam, ölüm… geçmiş, şimdi, gelecek… ve en temelinde ruh, zihin ve beden."}
@@ -2168,7 +2168,7 @@ function updIdle(dt,t,now){const on=!current&&!tour.on&&!tween&&!REDUCED&&now-la
 
 /* alt satırda nefes gibi gelen mottolar */
 (function(){const el=document.getElementById('hsh');if(!el)return;const BASE=el.textContent;
-  const L=[['Kendini sev','sevgi'],['Kendini tanı','sevgi'],['Kendine inan','sevgi'],['Kendini affet','sevgi'],['Kendini dinle','sevgi'],['Nefes, an\'ı yaratmanın anahtarıdır.','simdi'],['Zihin aktifken farkında olmadan nefesimizi tutarız.','simdi'],['Geleceği, şu an\'ın farkındalığında yaratabiliriz.','fark'],['Bir şey her şeyden oluşur.','fark'],['Herkesin doğrusu kendisine ve o doğru da zamanla değişebilir.','fark'],['Başkasını anlamak mümkün değildir. Ancak kişi kendisini anlayabilir.','fark'],['Şu an kimsin?','yaratim'],['Hayalin nedir?','yaratim'],['Amacın var mı?','yaratim'],['Niyetin nedir?','yaratim'],['Kendi evrenini kur.','yaratim'],['Düşünceler sözle gerçekliğe dönüşür.','yaratim'],['Her şeyin titreşimden oluştuğunu bil.','yaratim'],['Zaman\'a zaman ver.','yaratim'],['Gelecek, şu an\'daki niyetinle ekilen tohumlardan büyür.','gelecek'],['Farkındalıkla istenilen yaratılabilir.','gelecek'],['Kendine şefkatin var mı?','kalp'],['Kendini seviyor musun?','kalp'],['Kendini tanıyor musun?','kalp'],['Olumlu bir düşünce / titreşim insanın kemiğine kadar ulaşabilir.','zihin'],['Şu an zihninin yönü ne?','zihin'],['Her an bir seçimdir.','secim'],['Önce kendinle birleş, sonra herkesle ve her şeyle.','denge'],['Zıtlıklar birbirini tamamlar.','denge'],['As within so without','denge'],['Her anın hediye olduğunu hatırla.','ruh'],['En son ne zaman çocuk gibi kahkaha attın?','ruh'],['Beden sakinken, huzurluyken rahatça iyileşebilir.','bdn'],['Sesin şifadır.','bdn'],['Atom = Hayat','efv']];
+  const L=[['Kendini sev','sevgi'],['Kendini tanı','sevgi'],['Kendine inan','sevgi'],['Kendini affet','sevgi'],['Kendini dinle','sevgi'],['Nefes, anı yaratmanın anahtarıdır.','simdi'],['Zihin aktifken farkında olmadan nefesimizi tutarız.','simdi'],['Geleceği, şu anın farkındalığında yaratabiliriz.','fark'],['Bir şey her şeyden oluşur.','fark'],['Herkesin doğrusu kendisine ve o doğru da zamanla değişebilir.','fark'],['Başkasını anlamak mümkün değildir. Ancak kişi kendisini anlayabilir.','fark'],['Şu an kimsin?','yaratim'],['Hayalin nedir?','yaratim'],['Amacın var mı?','yaratim'],['Niyetin nedir?','yaratim'],['Kendi evrenini kur.','yaratim'],['Düşünceler sözle gerçekliğe dönüşür.','yaratim'],['Her şeyin titreşimden oluştuğunu bil.','yaratim'],['Zamana zaman ver.','yaratim'],['Gelecek, şu andaki niyetinle ekilen tohumlardan büyür.','gelecek'],['Farkındalıkla istenilen yaratılabilir.','gelecek'],['Kendine şefkatin var mı?','kalp'],['Kendini seviyor musun?','kalp'],['Kendini tanıyor musun?','kalp'],['Olumlu bir düşünce / titreşim insanın kemiğine kadar ulaşabilir.','zihin'],['Şu an zihninin yönü ne?','zihin'],['Her an bir seçimdir.','secim'],['Önce kendinle birleş, sonra herkesle ve her şeyle.','denge'],['Zıtlıklar birbirini tamamlar.','denge'],['As within so without','denge'],['Her anın hediye olduğunu hatırla.','ruh'],['En son ne zaman çocuk gibi kahkaha attın?','ruh'],['Beden sakinken, huzurluyken rahatça iyileşebilir.','bdn'],['Sesin şifadır.','bdn'],['Atom = Hayat','efv']];
   let i=-1,go=null,Q=[];const W8=ms=>new Promise(r=>setTimeout(r,ms));
   el.addEventListener('click',e=>{if(go){e.stopPropagation();focus(go);}});
   const busy=()=>document.body.classList.contains('focused')||document.body.classList.contains('touring');
