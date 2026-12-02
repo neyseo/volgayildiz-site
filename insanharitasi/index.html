@@ -1914,10 +1914,10 @@ function fillHolo(n){
   let h=rows.map((r,i)=>`<div class="row${r.q?' question':''}${r.lead?' lead':''}${r.top?' top':''}" style="--d:${i*160}ms"><span class="orb"></span><div class="txt">${r.h?`<h3${r.hb?' class="big"':''}>${/^YYYY/.test(r.h)?esc(r.h).replace(/Y/g,'<span style="color:var(--c)">Y</span>'):esc(r.h)}</h3>`:''}<p>${fmt(r.text)}</p></div></div>`).join('');
   h=notes.map(t=>`<p class="note">${esc(t)}</p>`).join('')+h;
   if(n.triad) h+=`<div class="sec"><h3>Hayatın temel üçlemesi</h3><div class="kids">`+n.triad.map(id=>{const c=BY[id];return `<button type="button" data-go="${id}" style="--kc:${hex(c.color)}"><i aria-hidden="true">→</i><span>${esc(c.title||c.name)}</span></button>`;}).join('')+'</div></div>';
-  if(n.links) h+=`<div class="sec"><h3>Bağlantı</h3><div class="kids">`+n.links.map(l=>{const c=BY[l.go];return `<button type="button" data-go="${l.go}" style="--kc:${hex(c.color)}"><i aria-hidden="true">→</i><span>${esc(l.label)}</span><small>${esc(l.note)}</small></button>`;}).join('')+'</div></div>';
   const kidsV=n.kind==='core'?[]:n.children.filter(c=>!c.hidden);
-  if(kidsV.length) h+=`<div class="sec"><h3>${n.kind==='core'?'Haritadaki yollar':n.kind==='hub'?'Bu kümedeki küreler':'Bağlı küreler'}</h3><div class="kids">`+
-    kidsV.map(c=>`<button type="button" data-go="${c.id}" style="--kc:${hex(c.color)}"><i aria-hidden="true">→</i><span>${esc(c.title||c.name)}</span></button>`).join('')+'</div></div>';
+  const lkB=(n.links||[]).map(l=>{const c=BY[l.go];return `<button type="button" data-go="${l.go}" style="--kc:${hex(c.color)}"><i aria-hidden="true">→</i><span>${esc(l.label)}</span><small>${esc(l.note)}</small></button>`;}).join('')
+    +kidsV.map(c=>`<button type="button" data-go="${c.id}" style="--kc:${hex(c.color)}"><i aria-hidden="true">→</i><span>${esc(c.title||c.name)}</span></button>`).join('');
+  if(lkB) h+=`<div class="sec"><h3>Bağlantılar</h3><div class="kids">`+lkB+'</div></div>';
   document.body.appendChild(listEl);
   holo.querySelectorAll('.row.lead').forEach(r=>r.remove());hBody.innerHTML=h;hBody.scrollTop=0;
   revealed=false;
