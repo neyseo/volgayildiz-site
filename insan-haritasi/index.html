@@ -81,7 +81,7 @@ body.focused .legend,body.focused .brand p{opacity:0;pointer-events:none;}
 #holo .crumbs,#holo .kicker{display:none;}
 #holo > .row.lead{margin:0 0 14px;padding:0 2px;}
 #list.inholo{position:static;transform:none!important;margin:6px 0 14px;flex:none;}
-#list.inholo .slot{width:16px;height:16px;margin:0 3px;border-radius:50%;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--c) 24%,transparent) 0,color-mix(in srgb,var(--c) 38%,transparent) 55%,color-mix(in srgb,var(--c) 70%,transparent) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 75%,transparent),0 0 8px color-mix(in srgb,var(--c) 30%,transparent);opacity:0;transform:scale(.3);transition:opacity .35s ease calc(var(--d) + 650ms),transform .45s cubic-bezier(.2,.8,.2,1.4) calc(var(--d) + 650ms);}
+#list.inholo .slot{width:16px;height:16px;margin:0 3px;border-radius:50%;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--c) 24%,transparent) 0,color-mix(in srgb,var(--c) 38%,transparent) 55%,color-mix(in srgb,var(--c) 70%,transparent) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 75%,transparent),0 0 8px color-mix(in srgb,var(--c) 30%,transparent);opacity:0;transform:scale(.3);transition:opacity .35s ease calc(var(--d) + 800ms),transform .45s cubic-bezier(.2,.8,.2,1.4) calc(var(--d) + 800ms);}
 #list.inholo .it.in .slot{opacity:1;transform:none;}
 #holo.withlist{width:auto;max-width:min(740px,calc(100vw - 48px));}
 #holo.withlist::before{display:none;}
@@ -1943,7 +1943,7 @@ function hideRB(){RB.forEach(b=>b.g.visible=false);}window.__RB=RB;
 function reveal(){
   revealed=true;revealT=performance.now();
   const c={x:0,y:0,z:0};toScreen(current.P,c);
-  threads.forEach((t,i)=>{t.r.style.setProperty('--od',(i*45+880)+'ms');});
+  threads.forEach((t,i)=>{t.r.style.setProperty('--od',(i*45+1180)+'ms');});
   threads.forEach(t=>{const b=t.orb.getBoundingClientRect();t.r.style.setProperty('--fx',(c.x-(b.left+b.width/2)).toFixed(0)+'px');t.r.style.setProperty('--fy',(c.y-(b.top+b.height/2)).toFixed(0)+'px');t.r.classList.add('from');});
   void hBody.offsetWidth;
   threads.forEach(t=>{t.r.classList.remove('from');t.r.classList.add('in');});
@@ -2222,7 +2222,7 @@ function loop(){
         if(listMode==='scene'&&slots[i]){
           const r=slots[i].getBoundingClientRect();s.cx=r.left+r.width/2;s.cy=r.top+r.height/2;
           s.slotW.set(s.cx/W*2-1,-(s.cy/H)*2+1,sC.z).unproject(camera);
-          s.p=listT?Math.min(1,Math.max(0,(now-listT-i*45)/900)):0;s.on=true;
+          s.p=listT?Math.min(1,Math.max(0,(now-listT-i*45)/1250)):0;s.on=true;
         } else s.on=false;
       }
       s.f=s.on?ease(s.p)*Math.min(1,o.w*1.5):0;
@@ -2333,7 +2333,7 @@ function loop(){
       toScreen(n.P,_rbS);
       threads.forEach((th,i)=>{const B=rowBall(i);const nob=!th.orb||holo.classList.contains('noorb');
         const b=(nob?th.r:th.orb).getBoundingClientRect(),cx=nob?b.left+2:b.left+b.width/2,cy=nob?b.top+12:b.top+b.height/2;
-        const p=Math.max(0,Math.min(1,(now-revealT-i*45)/900)),f=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+        const p=Math.max(0,Math.min(1,(now-revealT-i*45)/1250)),f=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
         if(f<=.005||f>=.97||tween){B.g.visible=false;return;}
         _rbW.set(cx/W*2-1,-(cy/H)*2+1,_rbS.z).unproject(camera);
         B.g.visible=true;B.g.position.lerpVectors(n.P,_rbW,f);B.m.material.uniforms.c.value.set(n.vc||n.color);B.h.material.color.set(n.vc||n.color);
