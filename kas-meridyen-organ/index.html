@@ -206,13 +206,13 @@ const camL=new THREE.DirectionalLight(0xffffff,.5);camL.position.set(0,2,1);cam.
 const V3=THREE.Vector3;
 
 // ---------- model: Z-Anatomy muscles and bones (CC BY-SA 4.0) ----------
-const SC=.1,parts=[],neutrals=[],bones=[],ghosts=[];
+const SC=.1,parts=[],neutrals=[],bones=[],ghosts=[];let eyes=null,headOp=1;
 // infraspinatus keeps a muted pastel tone so its light colour does not wash out
 // a few light muscles get a slightly deeper pastel tone so they do not wash out to white
 // in 3D only: the near-white Lung and Large intestine greys are deepened so they stand apart from the white bones
 const M3D={LU:'#a2a2a7',LI:'#b3bcc6'};
 // middle and lower trapezius share one meridian colour; the lower part (named Descending in the model) gets a deeper shade so the two parts read apart
-const SUBT=n=>/^Descending_part_of_trapezius/.test(n)?'#b39a1a':/^Transverse_part_of_trapezius/.test(n)?'#f8f0a0':null;
+const SUBT=n=>/^(Descending|Transverse)_part_of_trapezius/.test(n)?'#b39a1a':null;
 const TONE={infra:'#c2a297',scm:'#e2d38c',brrad:'#e2d38c',pecclav:'#d8c77c'};
 const muscleMat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:0,transparent:true,opacity:1});
 const boneMat=new THREE.MeshStandardMaterial({color:0xd8d0bd,roughness:.7,metalness:0});
@@ -226,6 +226,7 @@ function loadModel(buf){
   const pos=new Float32Array(nv*3);for(let i=0;i<nv*3;i++){const k=i%3;pos[i]=(mn[k]+q[i]/65535*(mx[k]-mn[k]))*SC}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(new Uint16Array(ix),1));g.computeVertexNormals();
   if(!kind){const m=new THREE.Mesh(g,boneMat);scene.add(m);bones.push(m);continue}
+  if(kind===3){eyes=new THREE.Mesh(g,headMat);scene.add(eyes);continue}
   if(kind===2){const hm=new THREE.Mesh(g,headMat);scene.add(hm);continue}
   const sfx=name.slice(-1),paired=(sfx==='l'||sfx==='r')&&names.has(name.slice(0,-1)+(sfx==='l'?'r':'l')),base=paired?name.slice(0,-1):name;
   if(/^(Internal_abdominal_oblique|Transversus_abdominis)/.test(base))continue; // abdominals shown as one layer
@@ -236,6 +237,16 @@ function loadModel(buf){
   // muscles that are not in the chart: only a faint outline that keeps the body's shape, not clickable
   else{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xc4c6cc,roughness:.6,transparent:true,opacity:.17,depthWrite:false}));m.renderOrder=0;scene.add(m);ghosts.push(m)}
  }
+}
+// light-yellow seam where the middle and lower trapezius meet (vertex colours lift the base colour near the shared edge)
+function trapSeam(){
+ const tr=parts.filter(p=>/^(Descending|Transverse)_part_of_trapezius/.test(p.userData.sub||''));
+ const k=new THREE.Color('#f8f0a0'),b=new THREE.Color('#b39a1a'),mul=[k.r/b.r,k.g/b.g,k.b/b.b],W=.16;
+ for(const m of tr){const P=m.geometry.attributes.position,oth=tr.filter(o=>o!==m&&o.userData.sub!==m.userData.sub&&Math.sign(o.userData.c.x)===Math.sign(m.userData.c.x)).map(o=>o.geometry.attributes.position);
+  const col=new Float32Array(P.count*3);
+  for(let i=0;i<P.count;i++){let d=1e9;const x=P.getX(i),y=P.getY(i),z=P.getZ(i);for(const Q of oth)for(let j=0;j<Q.count;j++){const dx=x-Q.getX(j),dy=y-Q.getY(j),dz=z-Q.getZ(j),e=dx*dx+dy*dy+dz*dz;if(e<d)d=e}
+   const t=Math.max(0,1-Math.sqrt(d)/W);for(let c=0;c<3;c++)col[i*3+c]=1+(mul[c]-1)*t}
+  m.geometry.setAttribute('color',new THREE.BufferAttribute(col,3));m.userData.seam=1}
 }
 const plinth=new THREE.Mesh(new THREE.CircleGeometry(3.4,64),new THREE.MeshStandardMaterial({color:0x1c1d22,roughness:1}));
 
@@ -291,13 +302,13 @@ let R=rel();
 function apply(){
  R=rel();const any=!!sel;
  for(const m of parts){const mu=MU[m.userData.mid],k=R.mus.get(mu.id),mat=m.material,base=SUBT(m.userData.sub)||TONE[mu.id]||M3D[k||mu.m[0]]||MER[k||mu.m[0]].c;
-  if(m.userData.hideR&&!k){mat.color.set(0xc4c6cc);mat.emissive.set(0);mat.opacity=any?.06:.17;mat.depthWrite=false;m.renderOrder=0;m.userData.ghost=1;m.userData.on=false;continue}
-  m.userData.ghost=0;
+  if(m.userData.hideR&&!k){mat.color.set(0xc4c6cc);mat.emissive.set(0);mat.opacity=any?.06:.17;mat.depthWrite=false;m.renderOrder=0;m.userData.ghost=1;if(mat.vertexColors){mat.vertexColors=false;mat.needsUpdate=true}m.userData.on=false;continue}
+  m.userData.ghost=0;if(m.userData.seam&&!mat.vertexColors){mat.vertexColors=true;mat.needsUpdate=true}
   if(!any){mat.color.set(base);mat.emissive.set(0);mat.opacity=BIG.has(mu.id)?.55:1}
   else if(k){mat.color.set(base);mat.emissive.set(base);mat.emissiveIntensity=.2;mat.opacity=1}
   else{mat.color.set(base).lerp(DIM,.82);mat.emissive.set(0);mat.opacity=.4}
   mat.depthWrite=mat.opacity>.5;m.renderOrder=k?10:(BIG.has(mu.id)?3:2);m.userData.on=!!k;m.userData.k=k;m.userData.base=base}
- headMat.opacity=any?.35:1;headMat.depthWrite=!any;for(const m of ghosts)m.material.opacity=any?.06:.17;
+ headOp=any?.35:1;for(const m of ghosts)m.material.opacity=any?.06:.17;
  for(const m of neutrals){m.material.color.set(any?0x7c7e86:NEUC);m.material.opacity=any?.3:.8;m.material.depthWrite=!any;m.renderOrder=1}
  const on=parts.filter(p=>p.userData.on);focusY=null;
  if(on.length){const n=new V3(),c=new V3();on.forEach(p=>{n.add(p.userData.n);c.add(p.userData.c)});n.divideScalar(on.length);c.divideScalar(on.length);focusY=c.y;
@@ -327,6 +338,8 @@ function frame(t){
  if(sel&&t<flashUntil){const f=.5+.5*Math.sin((t-flashUntil)/2000*Math.PI*2*3-Math.PI/2);for(const p of parts)if(p.userData.on&&PALE.has(p.userData.k)){p.material.emissive.set(0xfff3a0);p.material.emissiveIntensity=.15+.75*f}flashing=true}
  else if(flashing){flashing=false;for(const p of parts)if(p.userData.on)p.material.emissive.set(p.userData.base)}
  if(sel&&!reduce&&!flashing){const s=.16+.13*Math.sin((t-t0)/260);for(const p of parts)if(p.userData.on)p.material.emissiveIntensity=s}
+ // seen from behind, the head stays solid and the eyes are hidden, so nothing of the face shows through
+ {const back=Math.cos(view.yaw)<.25;if(eyes)eyes.visible=!back;headMat.opacity=back?1:headOp;headMat.depthWrite=headMat.opacity>=1}
  ren.render(scene,cam);requestAnimationFrame(frame)}
 
 // ---------- panel ----------
@@ -383,7 +396,7 @@ $('langSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 render();
 $('load').textContent=T[lang].load;
 requestAnimationFrame(frame);
-fetch('model.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const bin=atob(t.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t1=performance.now();loadModel(u.buffer);apply();$('load').remove();window.__buildMs=performance.now()-t1}).catch(e=>{console.error(e);$('load').textContent='3D model yüklenemedi / 3D model failed to load'});
+fetch('model.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const bin=atob(t.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t1=performance.now();loadModel(u.buffer);trapSeam();apply();$('load').remove();window.__buildMs=performance.now()-t1}).catch(e=>{console.error(e);$('load').textContent='3D model yüklenemedi / 3D model failed to load'});
 window.__app={select,goal,parts,neutrals};
 }
 </script>
