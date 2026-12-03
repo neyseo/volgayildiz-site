@@ -211,6 +211,8 @@ const SC=.1,parts=[],neutrals=[],bones=[],ghosts=[];
 // a few light muscles get a slightly deeper pastel tone so they do not wash out to white
 // in 3D only: the near-white Lung and Large intestine greys are deepened so they stand apart from the white bones
 const M3D={LU:'#a2a2a7',LI:'#b3bcc6'};
+// middle and lower trapezius share one meridian colour; the lower part (named Descending in the model) gets a deeper shade so the two parts read apart
+const SUBT=n=>/^Descending_part_of_trapezius/.test(n)?'#b39a1a':/^Transverse_part_of_trapezius/.test(n)?'#f8f0a0':null;
 const TONE={infra:'#c2a297',scm:'#e2d38c',brrad:'#e2d38c',pecclav:'#d8c77c'};
 const muscleMat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:0,transparent:true,opacity:1});
 const boneMat=new THREE.MeshStandardMaterial({color:0xd8d0bd,roughness:.7,metalness:0});
@@ -230,7 +232,7 @@ function loadModel(buf){
   const mu=MUS.find(x=>x.rx.test(base));
   const N=g.attributes.normal.array,n=new V3();for(let i=0;i<N.length;i+=3){n.x+=N[i];n.y+=N[i+1];n.z+=N[i+2]}n.normalize();
   g.computeBoundingSphere();
-  if(mu){const m=new THREE.Mesh(g,muscleMat(MER[mu.m[0]].c));m.userData={mid:mu.id,n,c:g.boundingSphere.center.clone(),hideR:paired&&((sfx==='r'&&(HIDE_R.has(mu.id)||/^Gluteus_maximus/.test(base)))||(sfx==='l'&&HIDE_L.has(mu.id)))};scene.add(m);parts.push(m)}
+  if(mu){const m=new THREE.Mesh(g,muscleMat(MER[mu.m[0]].c));m.userData={mid:mu.id,sub:base,n,c:g.boundingSphere.center.clone(),hideR:paired&&((sfx==='r'&&(HIDE_R.has(mu.id)||/^Gluteus_maximus/.test(base)))||(sfx==='l'&&HIDE_L.has(mu.id)))};scene.add(m);parts.push(m)}
   // muscles that are not in the chart: only a faint outline that keeps the body's shape, not clickable
   else{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xc4c6cc,roughness:.6,transparent:true,opacity:.17,depthWrite:false}));m.renderOrder=0;scene.add(m);ghosts.push(m)}
  }
@@ -288,7 +290,7 @@ const DIM=new THREE.Color(0x7c7e86);
 let R=rel();
 function apply(){
  R=rel();const any=!!sel;
- for(const m of parts){const mu=MU[m.userData.mid],k=R.mus.get(mu.id),mat=m.material,base=TONE[mu.id]||M3D[k||mu.m[0]]||MER[k||mu.m[0]].c;
+ for(const m of parts){const mu=MU[m.userData.mid],k=R.mus.get(mu.id),mat=m.material,base=SUBT(m.userData.sub)||TONE[mu.id]||M3D[k||mu.m[0]]||MER[k||mu.m[0]].c;
   if(m.userData.hideR&&!k){mat.color.set(0xc4c6cc);mat.emissive.set(0);mat.opacity=any?.06:.17;mat.depthWrite=false;m.renderOrder=0;m.userData.ghost=1;m.userData.on=false;continue}
   m.userData.ghost=0;
   if(!any){mat.color.set(base);mat.emissive.set(0);mat.opacity=BIG.has(mu.id)?.55:1}
