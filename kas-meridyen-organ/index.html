@@ -295,7 +295,7 @@ document.getElementById('viewSeg').addEventListener('click',e=>{const b=e.target
 // big superficial muscles are see-through so the coloured muscles beneath show
 // on the body's right side these big surface muscles are removed so the muscles beneath can be seen and clicked
 // seen from the viewer: big muscles stay on the viewer's left and go on the viewer's right, from the back and from the front
-const HIDE_R=new Set(['lat','utrap','ltrap','gastroc']),HIDE_L=new Set(['pecst','pecclav','abd','sartorius']);
+const HIDE_R=new Set(['lat','utrap','ltrap','gastroc']),HIDE_L=new Set(['pecst','pecclav','abd','sartorius','scm']);
 const BIG=new Set(['abd','pecst','pecclav','lat','utrap','ltrap','glute','delt']);
 const DIM=new THREE.Color(0x7c7e86);
 let R=rel();
