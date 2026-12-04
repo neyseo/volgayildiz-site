@@ -304,7 +304,7 @@ function apply(){
  for(const m of parts){const mu=MU[m.userData.mid],k=R.mus.get(mu.id),mat=m.material,base=SUBT(m.userData.sub)||TONE[mu.id]||M3D[k||mu.m[0]]||MER[k||mu.m[0]].c;
   if(m.userData.hideR&&!k){mat.color.set(0xc4c6cc);mat.emissive.set(0);mat.opacity=any?.06:.17;mat.depthWrite=false;m.renderOrder=0;m.userData.ghost=1;if(mat.vertexColors){mat.vertexColors=false;mat.needsUpdate=true}m.userData.on=false;continue}
   m.userData.ghost=0;if(m.userData.seam&&!mat.vertexColors){mat.vertexColors=true;mat.needsUpdate=true}
-  if(!any){mat.color.set(base);mat.emissive.set(0);mat.opacity=BIG.has(mu.id)?.55:1}
+  if(!any){mat.color.set(base);mat.emissive.set(0);mat.opacity=1}
   else if(k){mat.color.set(base);mat.emissive.set(base);mat.emissiveIntensity=.2;mat.opacity=1}
   else{mat.color.set(base).lerp(DIM,.82);mat.emissive.set(0);mat.opacity=.4}
   mat.depthWrite=mat.opacity>.5;m.renderOrder=k?10:(BIG.has(mu.id)?3:2);m.userData.on=!!k;m.userData.k=k;m.userData.base=base}
