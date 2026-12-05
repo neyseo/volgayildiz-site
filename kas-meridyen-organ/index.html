@@ -233,7 +233,7 @@ function loadModel(buf){
   const mu=MUS.find(x=>x.rx.test(base));
   const N=g.attributes.normal.array,n=new V3();for(let i=0;i<N.length;i+=3){n.x+=N[i];n.y+=N[i+1];n.z+=N[i+2]}n.normalize();
   g.computeBoundingSphere();
-  if(mu&&mu.id==='oppon'){const c=g.boundingSphere.center,p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,c.x+(p.getX(i)-c.x)*1.2,c.y+(p.getY(i)-c.y)*1.2,c.z+(p.getZ(i)-c.z)*1.2);g.computeBoundingSphere()}  // tiny thumb muscle drawn 20% larger so it can be seen
+  if(mu&&mu.id==='oppon'){const c=g.boundingSphere.center,p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,c.x+(p.getX(i)-c.x)*1.4,c.y+(p.getY(i)-c.y)*1.4,c.z+(p.getZ(i)-c.z)*1.4);g.computeBoundingSphere()}  // tiny thumb muscle drawn 40% larger so it can be seen
   if(mu){const m=new THREE.Mesh(g,muscleMat(MER[mu.m[0]].c));m.userData={mid:mu.id,sub:base,n,c:g.boundingSphere.center.clone(),hideR:paired&&((sfx==='r'&&(HIDE_R.has(mu.id)||/^Gluteus_maximus/.test(base)))||(sfx==='l'&&HIDE_L.has(mu.id)))};scene.add(m);parts.push(m)}
   // muscles that are not in the chart: only a faint outline that keeps the body's shape, not clickable
   else{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xc4c6cc,roughness:.6,transparent:true,opacity:.17,depthWrite:false}));m.renderOrder=0;scene.add(m);ghosts.push(m)}
