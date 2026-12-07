@@ -29,11 +29,13 @@ button.ghost{border-color:rgba(243,238,230,.2);background:none;color:var(--mute)
 .dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,217,160,.5);transition:background .6s}
 .dots i.on{background:var(--warm);box-shadow:0 0 10px var(--warm)}
 .hide{opacity:0!important;pointer-events:none!important}
+.snd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));padding:8px 12px;font-size:16px;background:none;border-color:rgba(243,238,230,.2);pointer-events:auto;z-index:5}
 </style>
 </head><body>
 
 <canvas id="c"></canvas>
 <div class="top">İNSAN HARİTASI</div>
+<button id="snd" class="snd" aria-label="Ses">🔊</button>
 <div class="ui">
   <div class="dots" id="dots"></div>
   <div class="msg" id="msg">Karanlıkta tek bir ışık var.</div>
@@ -60,7 +62,8 @@ let burst=0;        // açılma dalgası
 let phase='intro', t0=0, cycles=0, micLevel=0, analyser=null, buf=null;
 
 function say(m,s,b){msg.classList.add('hide');sub.classList.add('hide');
-  setTimeout(()=>{msg.textContent=m||'';sub.textContent=s||'';msg.classList.remove('hide');sub.classList.remove('hide');},700);
+  setTimeout(()=>{msg.textContent=m||'';sub.textContent=s||'';msg.classList.remove('hide');sub.classList.remove('hide');
+    speak(m);if(s&&phase!=='breath')speak(s,true);},700);
   btns.innerHTML='';if(b)b.forEach(x=>{const e=document.createElement('button');e.textContent=x[0];if(x[2])e.className=x[2];e.onclick=x[1];btns.appendChild(e);});}
 
 function sphere(o,scale,glow){
@@ -81,6 +84,14 @@ function sphere(o,scale,glow){
 function micRead(){if(!analyser)return 0;analyser.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length);}
 
 const IN=4,OUT=6,CY=IN+OUT;
+// --- ses: telefonun Türkçe kadın sesi, yavaş ve yumuşak ---
+let soundOn=true,voice=null;
+function pickVoice(){const v=(speechSynthesis.getVoices&&speechSynthesis.getVoices())||[];const tr=v.filter(x=>/^tr/i.test(x.lang));
+  const fem=/yelda|seda|filiz|emel|female|kadın|google türkçe/i;voice=tr.find(x=>fem.test(x.name))||tr[0]||null;}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(txt,q){if(!soundOn||!txt||!('speechSynthesis' in window))return;if(!q)speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);u.lang='tr-TR';if(voice)u.voice=voice;u.rate=.82;u.pitch=1.08;u.volume=.9;speechSynthesis.speak(u);}
+document.getElementById('snd').onclick=()=>{soundOn=!soundOn;document.getElementById('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn)speechSynthesis.cancel();};
 function frame(ms){const t=ms/1000;cx.clearRect(0,0,W,H);
   for(const s of stars){cx.fillStyle=`rgba(255,255,255,${.25+.35*Math.sin(t*.8+s.p)**2})`;cx.fillRect(s.x*W,s.y*H,s.r,s.r);}
   let scale=1+.06*Math.sin(t*.9),glow=1;
@@ -88,7 +99,7 @@ function frame(ms){const t=ms/1000;cx.clearRect(0,0,W,H);
     breath=u<IN?Math.sin(u/IN*Math.PI/2):Math.cos((u-IN)/OUT*Math.PI/2);
     const ml=micRead();micLevel+= (Math.min(1,ml*18)-micLevel)*.15;
     scale=1+.55*breath+.25*micLevel;glow=1+breath*1.4+micLevel*2;S.now.a=.45+.55*breath;
-    const lab=u<IN?'Nefes al…':'Yavaşça ver…';if(sub.textContent!==lab&&!sub.classList.contains('hide'))sub.textContent=lab;
+    const lab=u<IN?'Nefes al…':'Yavaşça ver…';if(sub.textContent!==lab&&!sub.classList.contains('hide')){sub.textContent=lab;if(t-t0>3)speak(lab.replace('…',''));}
     if(n>cycles){cycles=n;dots.children[n-1]&&dots.children[n-1].classList.add('on');if(n>=3)openNow(t);}
   }
   if(phase==='open'||phase==='choose'||phase==='end'){S.now.a=1;scale=1.15;glow=2;}
