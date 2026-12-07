@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Nefes Oyunu — İnsan Haritası</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#07080f;--ink:#f3eee6;--mute:rgba(243,238,230,.55);--warm:#ffd9a0;--kalp:#ff6b6b;--zihin:#f2b94b;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:calc(24px + env(safe-area-inset-top,0px)) calc(40px + env(safe-area-inset-bottom,0px));pointer-events:none;text-align:center}
+.top{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;font-weight:800;letter-spacing:.08em;font-size:15px;color:var(--mute);pointer-events:none}
+.msg{max-width:30ch;font-size:clamp(20px,5.4vw,28px);font-weight:600;line-height:1.35;text-wrap:balance;min-height:3.2em;transition:opacity .9s ease;margin-bottom:22px}
+.sub{font-size:15px;color:var(--mute);min-height:1.4em;transition:opacity .9s ease;margin-bottom:26px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;pointer-events:auto;transition:opacity .6s ease}
+button{font:inherit;font-weight:800;font-size:16px;color:var(--ink);background:rgba(255,217,160,.08);border:1.5px solid rgba(255,217,160,.45);
+  border-radius:999px;padding:13px 26px;cursor:pointer;letter-spacing:.02em}
+button:active{transform:scale(.97)}
+button.k{border-color:var(--kalp);background:rgba(255,107,107,.1)}
+button.z{border-color:var(--zihin);background:rgba(242,185,75,.1)}
+button.ghost{border-color:rgba(243,238,230,.2);background:none;color:var(--mute);font-weight:600}
+.dots{display:flex;gap:10px;justify-content:center;margin-bottom:18px;min-height:10px}
+.dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,217,160,.5);transition:background .6s}
+.dots i.on{background:var(--warm);box-shadow:0 0 10px var(--warm)}
+.hide{opacity:0!important;pointer-events:none!important}
+</style>
+</head><body>
+
+<canvas id="c"></canvas>
+<div class="top">İNSAN HARİTASI</div>
+<div class="ui">
+  <div class="dots" id="dots"></div>
+  <div class="msg" id="msg">Karanlıkta tek bir ışık var.</div>
+  <div class="sub" id="sub">Burası Şu an.</div>
+  <div class="btns" id="btns"><button id="go">Başla</button></div>
+</div>
+
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+let W,H,DPR;
+function rs(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',rs);rs();
+
+const stars=[...Array(220)].map(()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.2+.2,p:Math.random()*6.28}));
+const $=id=>document.getElementById(id);
+const msg=$('msg'),sub=$('sub'),btns=$('btns'),dots=$('dots');
+
+// küreler
+const S={now:{x:.5,y:.36,r:46,col:[255,217,160],a:.35,label:'Şu an',open:0},
+         kalp:{x:.27,y:.62,r:30,col:[255,107,107],a:0,label:'Kalp'},
+         zihin:{x:.73,y:.62,r:30,col:[242,185,75],a:0,label:'Zihin'}};
+let breath=0;       // 0..1 küre büyüklüğü
+let burst=0;        // açılma dalgası
+let phase='intro', t0=0, cycles=0, micLevel=0, analyser=null, buf=null;
+
+function say(m,s,b){msg.classList.add('hide');sub.classList.add('hide');
+  setTimeout(()=>{msg.textContent=m||'';sub.textContent=s||'';msg.classList.remove('hide');sub.classList.remove('hide');},700);
+  btns.innerHTML='';if(b)b.forEach(x=>{const e=document.createElement('button');e.textContent=x[0];if(x[2])e.className=x[2];e.onclick=x[1];btns.appendChild(e);});}
+
+function sphere(o,scale,glow){
+  const x=o.x*W,y=o.y*H,r=o.r*scale*Math.min(1,W/420+.15);const [R,G,B]=o.col;
+  if(o.a<=.01)return;
+  const g=cx.createRadialGradient(x,y,r*.2,x,y,r*3.2);
+  g.addColorStop(0,`rgba(${R},${G},${B},${.22*o.a*glow})`);g.addColorStop(1,`rgba(${R},${G},${B},0)`);
+  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*3.2,0,7);cx.fill();
+  const b=cx.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r);
+  b.addColorStop(0,`rgba(${R},${G},${B},${.10*o.a})`);b.addColorStop(.75,`rgba(${R},${G},${B},${.18*o.a})`);b.addColorStop(1,`rgba(${R},${G},${B},${.75*o.a})`);
+  cx.fillStyle=b;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+  const c=cx.createRadialGradient(x,y,0,x,y,r*.45);
+  c.addColorStop(0,`rgba(255,250,240,${.95*o.a})`);c.addColorStop(1,'rgba(255,250,240,0)');
+  cx.fillStyle=c;cx.beginPath();cx.arc(x,y,r*.45,0,7);cx.fill();
+  if(o.label&&o.a>.3){cx.font='800 16px Nunito,system-ui,sans-serif';cx.textAlign='center';cx.fillStyle=`rgba(243,238,230,${o.a})`;cx.fillText(o.label,x,y+r+28);}
+}
+
+function micRead(){if(!analyser)return 0;analyser.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length);}
+
+const IN=4,OUT=6,CY=IN+OUT;
+function frame(ms){const t=ms/1000;cx.clearRect(0,0,W,H);
+  for(const s of stars){cx.fillStyle=`rgba(255,255,255,${.25+.35*Math.sin(t*.8+s.p)**2})`;cx.fillRect(s.x*W,s.y*H,s.r,s.r);}
+  let scale=1+.06*Math.sin(t*.9),glow=1;
+  if(phase==='breath'){const u=(t-t0)%CY,n=Math.floor((t-t0)/CY);
+    breath=u<IN?Math.sin(u/IN*Math.PI/2):Math.cos((u-IN)/OUT*Math.PI/2);
+    const ml=micRead();micLevel+= (Math.min(1,ml*18)-micLevel)*.15;
+    scale=1+.55*breath+.25*micLevel;glow=1+breath*1.4+micLevel*2;S.now.a=.45+.55*breath;
+    const lab=u<IN?'Nefes al…':'Yavaşça ver…';if(sub.textContent!==lab&&!sub.classList.contains('hide'))sub.textContent=lab;
+    if(n>cycles){cycles=n;dots.children[n-1]&&dots.children[n-1].classList.add('on');if(n>=3)openNow(t);}
+  }
+  if(phase==='open'||phase==='choose'||phase==='end'){S.now.a=1;scale=1.15;glow=2;}
+  if(burst>0){const r=(1-burst)*Math.max(W,H)*.6;cx.strokeStyle=`rgba(255,230,190,${burst*.6})`;cx.lineWidth=2;cx.beginPath();cx.arc(S.now.x*W,S.now.y*H,r,0,7);cx.stroke();burst=Math.max(0,burst-.008);}
+  for(const k of ['kalp','zihin']){const o=S[k];o.a+=((o.tgt||0)-o.a)*.03;}
+  if(S.kalp.a>.05||S.zihin.a>.05){cx.strokeStyle='rgba(255,230,190,.12)';cx.lineWidth=1;
+    for(const k of ['kalp','zihin']){if(S[k].a<.05)continue;cx.beginPath();cx.moveTo(S.now.x*W,S.now.y*H);cx.lineTo(S[k].x*W,S[k].y*H);cx.stroke();}}
+  sphere(S.now,scale,glow);sphere(S.kalp,1+.05*Math.sin(t*1.3),S.kalp.hot?2:1);sphere(S.zihin,1+.05*Math.sin(t*1.1+1),S.zihin.hot?2:1);
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+
+async function startBreath(useMic){
+  if(useMic){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new (window.AudioContext||window.webkitAudioContext)();
+      const src=ac.createMediaStreamSource(st);analyser=ac.createAnalyser();analyser.fftSize=1024;buf=new Float32Array(analyser.fftSize);src.connect(analyser);}
+    catch(e){analyser=null;}}
+  dots.innerHTML='<i></i><i></i><i></i>';cycles=0;t0=performance.now()/1000;phase='breath';
+  say('Gözlerini kapat. Işıkla birlikte nefes al.', 'Nefes al…');
+  if(useMic&&!analyser)setTimeout(()=>{sub.textContent='Mikrofon açılamadı; ışığın ritmini takip et.';},1600);
+}
+
+function openNow(t){phase='open';burst=1;S.now.a=1;dots.classList.add('hide');
+  say('Nefes, anı yaratmanın anahtarıdır.','Şu an açıldı.');
+  setTimeout(()=>{S.kalp.tgt=.55;S.zihin.tgt=.55;phase='choose';
+    say('Hangisinden devam etmek istersin?','',[['Kalp',()=>pick('kalp'),'k'],['Zihin',()=>pick('zihin'),'z']]);},4200);}
+
+function pick(k){const o=k==='kalp'?'zihin':'kalp';S[k].tgt=1;S[k].hot=true;S[o].tgt=.25;
+  if(k==='kalp')say('Kalbin nasıl?','Kendine şefkatin var mı? Bir elini kalbine koy ve bir nefes ver.',[['Devam',done]]);
+  else say('Zihnin nasıl?','Geçmişte misin? Şüphede misin? Yargılıyor musun? Sadece fark et.',[['Devam',done]]);}
+
+function done(){phase='end';S.kalp.tgt=.8;S.zihin.tgt=.8;
+  say('Yolculuğun başladı.','3 / 15 küre açıldı. Yarın yeni bir küre seni bekliyor.',[['Baştan başla',restart,'ghost']]);}
+
+function restart(){phase='intro';S.now.a=.35;S.kalp.tgt=0;S.zihin.tgt=0;S.kalp.hot=S.zihin.hot=false;dots.innerHTML='';dots.classList.remove('hide');
+  say('Karanlıkta tek bir ışık var.','Burası Şu an.',[['Başla',intro2]]);}
+
+function intro2(){say('Gözlerini kapat ve bir nefes al.','Üç sakin nefes yeter.',[['Mikrofonla',()=>startBreath(true)],['Mikrofonsuz',()=>startBreath(false),'ghost']]);}
+$('go').onclick=intro2;
+</script>
+
+</body></html>
