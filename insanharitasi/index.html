@@ -1476,7 +1476,7 @@ const NODES = [
   ring:['Nefes Pratikleri','Beslenme','Su titreşimdir: İçmeden önce suya niyetini söyle; niyetin suyla birlikte bedenine geçer.','Sesin şifadır: Kendi sesinle kendini iyileştir ( Om sesi )','Sabah bedenini vuruşla uyandır, gece masajla dinlendir','Her yaşta kaslarını çalıştır ve esnet','Qi Gong pratikleriyle yaşam enerjini dengele','Güneşlenmek','Çıplak ayak topraklanmak ve Ağaca sarılmak','Terlemek','Su orucu','Dinlenmeyi hatırla: Hızlı zihnine ve yorgun bedenine şifalanması için zaman tanı ( Uyku )'].map(t=>t==='Nefes Pratikleri'?{t,go:'ruh-nefes'}:t==='Beslenme'?{t,go:'beslenme'}:{t}),
   panel:[]},
  {id:'beslenme', parent:'ruh-ihtiyac', kind:'sub', hidden:true, host:'ruh-ihtiyac', noLink:true, name:'Beslenme', kicker:'Bedensel', color:C.leaf, off:[0,0,0], r:1.25, ring:[],
-  panel:[{t:'quote', text:'Yiyecek ilk enerji kaynağı değildir; önce nefes ve Qi gelir. Sağlıklı zihin de bu enerjiyi korur.'},
+  panel:[{t:'quote', text:'Yiyecek ilk enerji kaynağı değildir; önce nefes ve Qi gelir.'},
    {t:'quote', text:'Yemekle birlikte sıvı tüketmek mide asidini azalttığından hazım süresi uzar; bu da bedenin daha çok enerji harcamasına sebep olur.'},
    {t:'quote', text:'Yemeği farkında ye; zihnin yemekte olduğunda beden daha kolay sindirir.'}]},
  {id:'ruh-nefes', parent:'ruh-ihtiyac', kind:'sub', hidden:true, host:'ruh-ihtiyac', noLink:true, name:'Nefes Pratikleri', kicker:'Bedensel', color:C.leaf, off:[0,0,0], r:1.25,
