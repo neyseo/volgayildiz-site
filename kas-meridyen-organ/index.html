@@ -212,7 +212,7 @@ const SC=.1,parts=[],neutrals=[],bones=[],ghosts=[];let eyes=null,headOp=1;
 // in 3D only: the near-white Lung and Large intestine greys are deepened so they stand apart from the white bones
 const M3D={LU:'#a2a2a7',LI:'#b3bcc6'};
 // middle and lower trapezius share one meridian colour; the lower part (named Descending in the model) gets a deeper shade so the two parts read apart
-const SUBT=n=>/^(Descending|Transverse)_part_of_trapezius/.test(n)?'#b39a1a':null;
+const SUBT=n=>null;  // trapezius parts use the meridian colour, same as latissimus
 const TONE={infra:'#c2a297',scm:'#e2d38c',brrad:'#e2d38c',pecclav:'#d8c77c'};
 const muscleMat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:0,transparent:true,opacity:1});
 const boneMat=new THREE.MeshStandardMaterial({color:0xd8d0bd,roughness:.7,metalness:0});
@@ -397,7 +397,7 @@ $('langSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 render();
 $('load').textContent=T[lang].load;
 requestAnimationFrame(frame);
-fetch('model.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const bin=atob(t.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t1=performance.now();loadModel(u.buffer);trapSeam();apply();$('load').remove();window.__buildMs=performance.now()-t1}).catch(e=>{console.error(e);$('load').textContent='3D model yüklenemedi / 3D model failed to load'});
+fetch('model.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const bin=atob(t.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t1=performance.now();loadModel(u.buffer);apply();$('load').remove();window.__buildMs=performance.now()-t1}).catch(e=>{console.error(e);$('load').textContent='3D model yüklenemedi / 3D model failed to load'});
 window.__app={select,goal,parts,neutrals};
 }
 </script>
