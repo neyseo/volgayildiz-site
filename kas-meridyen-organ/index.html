@@ -258,6 +258,7 @@ const view={yaw:0,pitch:.06,dist:36,ty:8.6,tx:0},goal={...view};
 // hold Space and drag to move the body (pan)
 let space=false;
 addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();space=true;cv.style.cursor='move'}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sel)select(null)});  // Esc clears the selection, like clicking empty space
 addEventListener('keyup',e=>{if(e.code==='Space'){space=false;cv.style.cursor=''}});
 addEventListener('blur',()=>{space=false});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
