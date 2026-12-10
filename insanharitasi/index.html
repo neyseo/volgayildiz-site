@@ -94,7 +94,7 @@ body.focused .legend,body.focused .brand p{opacity:0;pointer-events:none;}
 .it.in{opacity:1;transform:none;transition:opacity .5s ease var(--d),transform .7s cubic-bezier(.2,.8,.2,1) var(--d);}
 .it .slot{width:22px;height:22px;}
 .it.go{cursor:pointer;pointer-events:auto;border-radius:999px;padding:3px 14px 3px 0;margin-right:-14px;}
-.it.go .lbl::after{content:"  ›  dokun";font-size:.72em;font-weight:700;color:var(--c);letter-spacing:.02em;}
+.it.go .lbl::after{content:"\00a0→";font-size:.85em;font-weight:700;margin-left:5px;color:#ffc07a;display:inline-block;transition:transform .2s;}
 .it.go:hover .lbl,.it.go:focus-visible .lbl{color:var(--c);}
 .it.go:focus-visible{outline:2px solid var(--c);outline-offset:2px;}
 .it .lbl{font-size:20px;line-height:1.3;font-weight:700;color:var(--ink);}
@@ -106,7 +106,7 @@ body.focused .legend,body.focused .brand p{opacity:0;pointer-events:none;}
 #list.inholo .it .lbl:has(.in){white-space:normal;}
 .kw{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:800;color:var(--ink);cursor:pointer;text-decoration:none;text-shadow:inherit;}
 .kw.nou{text-decoration:none;}
-.kw i{font-style:normal;font-size:.85em;margin-left:5px;color:var(--c);display:inline-block;transition:transform .2s;}
+.kw i{font-style:normal;font-size:.85em;margin-left:5px;color:#ffc07a;display:inline-block;transition:transform .2s;}
 .kw:hover i,.kw:focus-visible i{transform:translateX(3px);}
 .kw:focus-visible{outline:2px solid var(--c);outline-offset:3px;border-radius:4px;}
 @media (min-width:761px){#list.nw .it .lbl{white-space:nowrap;}}
@@ -1413,7 +1413,7 @@ const NODES = [
    {t:'quote', h:'Motto:', hb:true, text:'Kendini sev\nKendini tanı\nKendine inan\nKendini affet\nKendini dinle ( hisset )'}
   ]},
  {id:'efv', parent:'sevgi', kind:'trio', shape:'wave', name:'Temel Üçleme', title:'Hayatın Temel Üçlemesi', kicker:'Hayatın Temel Üçlemesi', color:0xffd2e0, pos:[0,-4.3,0], r:1.6, tri:true, noLink:true,
-  ring:[{t:'Enerji – Titreşim – Frekans',kw:'efv-acik',nou:true,kc:'#ffe066'},{t:'Proton – Nötron – Elektron',kw:'atom-acik',nou:true,kc:'#ffe066'},
+  ring:[{t:'Enerji – Titreşim – Frekans',kw:'efv-acik',nou:true},{t:'Proton – Nötron – Elektron',kw:'atom-acik',nou:true},
    ...['Zaman – Mekân – Madde','Yükseklik – Genişlik – Derinlik','Katı – Sıvı – Gaz','Hava – Su – Ateş','Cıva – Kükürt – Tuz','Sarı – Mavi – Kırmızı','Sayılar – Harfler – Sözler','Düşünce > Söz > Gerçeklik','Merhamet – Denge – Yargı','Mer – Ka – Ba = Işık – Ruh – Beden','Zihin – Beden – Ruh','Kalp – Beyin – Üreme merkezi','Baba – Anne – Çocuk','Doğum – Yaşam – Ölüm','Geçmiş – Şu an – Gelecek','3 – 6 – 9'].map(t=>({t}))],
   panel:[{t:'quote', lead:true, top:true, nd:true, text:'Her şey özde birdir, görünüşte üçtür. Bazı üçlemelerde iki zıt ve onları dengeleyen bir orta vardır; bazılarında ise üç parça birlikte bir bütün oluşturur.'}]},
  {id:'atom-acik', parent:'efv', kind:'trio', hidden:true, host:'efv', noLink:true, name:'Proton – Nötron – Elektron', kicker:'Hayatın Temel Üçlemesi', color:0xffd2e0, pos:[0,-4.3,0], r:.55,
