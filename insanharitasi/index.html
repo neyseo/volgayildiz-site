@@ -1500,7 +1500,7 @@ const NODES = [
   rows:15,
   ring:[{t:'Besleyenler',hd:true},...['Su ( kanda, kasta, kemikte )','Tuz','Tahin','Spirulina','Zeytin','Shilajit','Zerdeçal-Zencefil-Keten tohumu','Sarımsak','Ceviz-Badem-Fındık-Çekirdek','Bitkisel çaylar','Küçük balık','Maca tozu','Krill yağı','Probiyotik'].map(t=>({t})),
    {t:'Arındıranlar',hd:true},...['İsveç şurubu','Chlorella','Karbonat','Limon / Misket limonu','Susam yağı ( ağız çalkalama )','Sirke','Safran','Bentonit kili','Acı kırmızı biber ( Cayenne )'].map(t=>({t}))],
-  panel:[]}
+  panel:[{t:'quote', lead:true, top:true, nd:true, text:'Beden, doğadan aldıklarıyla hem beslenir hem arınır: Besleyenler bedene güç verir, arındıranlar biriken yükü temizler.\nSu: Bedenin büyük kısmı sudur; kanda, kasta, hatta kemikte bile su vardır.'}]}
 ];
 NODES.forEach(n=>{if(n.sc)n.color=n.sc;});
 const BY={}; NODES.forEach(n=>BY[n.id]=n);
