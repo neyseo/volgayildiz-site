@@ -1540,7 +1540,7 @@ NODES.forEach(n=>n.P=new THREE.Vector3(...n.pos));
   const bl=[document.getElementById('scene'),document.getElementById('labels'),document.getElementById('sats')].filter(Boolean);
   bl.forEach(el=>{el.style.transition='filter .8s ease';el.style.filter='blur(0px)';});
   const vl=document.getElementById('dokunVeil');
-  setTimeout(()=>{d.style.opacity='1';if(vl)vl.style.opacity='1';bl.forEach(el=>el.style.filter='blur(3.5px)');},400);
+  setTimeout(()=>{d.style.opacity='1';if(vl)vl.style.opacity='1';bl.forEach(el=>el.style.filter='blur(1.5px)');},400);
   setTimeout(()=>{const v=BY.simdi.P.clone().project(camera),x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;
     d.style.transition=`left ${T}s ${E},top ${T}s ${E},transform ${T}s ${E},opacity ${T}s ease-in`;
     d.style.left=x+'px';d.style.top=y+'px';d.style.transform='translate(-50%,-50%) scale(.06)';d.style.opacity='0';
