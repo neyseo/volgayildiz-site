@@ -1539,13 +1539,20 @@ NODES.forEach(n=>n.P=new THREE.Vector3(...n.pos));
 (function(){const d=document.getElementById('dokun');if(!d)return;const E='cubic-bezier(.5,0,.25,1)',T=3.2;
   const bl=[document.getElementById('scene'),document.getElementById('labels'),document.getElementById('sats')].filter(Boolean);
   bl.forEach(el=>{el.style.transition='filter .8s ease';el.style.filter='blur(0px)';});
-  const vl=document.getElementById('dokunVeil');
-  setTimeout(()=>{d.style.opacity='1';if(vl)vl.style.opacity='1';bl.forEach(el=>el.style.filter='blur(1.5px)');},400);
-  setTimeout(()=>{const v=BY.simdi.P.clone().project(camera),x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;
+  const vl=document.getElementById('dokunVeil');let done=false;const tm=[];
+  const clean=()=>{d.remove();if(vl)vl.remove();bl.forEach(el=>{el.style.filter='';el.style.transition='';});};
+  const quick=()=>{if(done)return;done=true;tm.forEach(clearTimeout);
+    d.style.transition='opacity .35s ease';d.style.opacity='0';if(vl){vl.style.transition='opacity .35s ease';vl.style.opacity='0';}
+    bl.forEach(el=>{el.style.transition='filter .35s ease';el.style.filter='blur(0px)';});setTimeout(clean,450);
+    removeEventListener('pointerdown',quick,true);removeEventListener('keydown',quick,true);};
+  addEventListener('pointerdown',quick,true);addEventListener('keydown',quick,true);
+  tm.push(setTimeout(()=>{d.style.opacity='1';if(vl)vl.style.opacity='1';bl.forEach(el=>el.style.filter='blur(1.5px)');},400));
+  tm.push(setTimeout(()=>{done=true;removeEventListener('pointerdown',quick,true);removeEventListener('keydown',quick,true);
+    const v=BY.simdi.P.clone().project(camera),x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;
     d.style.transition=`left ${T}s ${E},top ${T}s ${E},transform ${T}s ${E},opacity ${T}s ease-in`;
     d.style.left=x+'px';d.style.top=y+'px';d.style.transform='translate(-50%,-50%) scale(.06)';d.style.opacity='0';
-    bl.forEach(el=>{el.style.transition=`filter ${T}s ease-out`;el.style.filter='blur(0px)';});if(vl){vl.style.transition=`opacity ${T}s ease-out`;vl.style.opacity='0';}},3200);
-  setTimeout(()=>{d.remove();if(vl)vl.remove();bl.forEach(el=>{el.style.filter='';el.style.transition='';});},3200+T*1000+200);})();
+    bl.forEach(el=>{el.style.transition=`filter ${T}s ease-out`;el.style.filter='blur(0px)';});if(vl){vl.style.transition=`opacity ${T}s ease-out`;vl.style.opacity='0';}
+    setTimeout(clean,T*1000+200);},3200));})();
 
 scene.add(new THREE.AmbientLight(0x9090c0,.32));
 const coreLight=new THREE.PointLight(0xffe6b0,1.6,90); scene.add(coreLight);
