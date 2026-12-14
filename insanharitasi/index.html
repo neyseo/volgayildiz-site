@@ -1403,7 +1403,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C = {gold:0xffd98f, violet:0xb994ff, teal:0x86d0cb, leaf:0x96d6a4, rose:0xff8aa5, sky:0xcfe6ff, amber:0xffc46b};
 const hex = n => '#'+n.toString(16).padStart(6,'0');
 const rgba = (n,a) => `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;
-const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/YYYY/g,'<b>YYYY</b>').replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,'<button type="button" class="kw" data-go="$2">$1<i aria-hidden="true">→</i></button>');
+const fmt = s => esc(s).replace(/\{\{(#[0-9a-fA-F]{6})\|(.+?)\}\}/g,'<b style="color:$1">$2</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/YYYY/g,'<b>YYYY</b>').replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,'<button type="button" class="kw" data-go="$2">$1<i aria-hidden="true">→</i></button>');
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- İÇERİK (kelimesi kelimesine) ----------
@@ -1459,7 +1459,7 @@ const NODES = [
   ring:['Enerji ( Qi )',{t:'Çakralar',go:'cakra'},{t:'Meridyenler',go:'meridyen'},{t:'Aura',go:'aura'},'Ruh','Zihin ( psikoloji )','Duygular','Nefes ( oksijen )','Sinirler','Hormonlar','Kan','Lenf','Su','Mikrobiyom ( bağırsak bakterileri )','Hücreler','Organlar','Kaslar','Fasya','Kemikler','Deri'].map(t=>typeof t==='string'?{t}:t),
   panel:[{t:'quote', lead:true, top:true, nd:true, text:'İnsan, en inceden en yoğuna uzanan katmanlardan oluşur; hepsi birbirine bağlıdır ve biri etkilenince diğerleri de etkilenir.\nYaşam, tüm hücrelerin birbiriyle uyumudur.\nSen sadece et ve kemikten oluşan bir makine değilsin; yıldızların frekansını yankılayan bir varlıksın.'}]},
  {id:'cakra', parent:'insan-olusum', kind:'sub', hidden:true, host:'bdn', noLink:true, name:'Çakralar', kicker:'Bedensel', color:C.leaf, off:[0,0,0], r:1.25, ring:[],
-  panel:[{t:'quote', nd:true, text:'Omurga boyunca dizilen yedi enerji merkezidir; her biri bir girdap gibi döner.'},{t:'quote', nd:true, ind:false, text:'1. **Kök** ( Muladhara ): omurganın dibi\n2. **Sakral** ( Svadhisthana ): göbeğin altı\n3. **Solar pleksus** ( Manipura ): mide bölgesi\n4. **Kalp** ( Anahata ): göğsün ortası\n5. **Boğaz** ( Vishuddha ): boğaz\n6. **Üçüncü göz** ( Ajna ): kaşların arası\n7. **Taç** ( Sahasrara ): başın tepesi'}]},
+  panel:[{t:'quote', nd:true, text:'Omurga boyunca dizilen yedi enerji merkezidir; her biri bir girdap gibi döner.'},{t:'quote', nd:true, ind:false, text:'1. {{#ff5a5a|Kök}} ( Muladhara ): omurganın dibi\n2. {{#ff9a3c|Sakral}} ( Svadhisthana ): göbeğin altı\n3. {{#ffe066|Solar pleksus}} ( Manipura ): mide bölgesi\n4. {{#6fdc8c|Kalp}} ( Anahata ): göğsün ortası\n5. {{#5aa9ff|Boğaz}} ( Vishuddha ): boğaz\n6. {{#8f85ff|Üçüncü göz}} ( Ajna ): kaşların arası\n7. {{#c77dff|Taç}} ( Sahasrara ): başın tepesi'}]},
  {id:'meridyen', parent:'insan-olusum', kind:'sub', hidden:true, host:'bdn', noLink:true, name:'Meridyenler', kicker:'Bedensel', color:C.leaf, off:[0,0,0], r:1.25, ring:[],
   panel:[{t:'quote', nd:true, text:'Bedende akan enerji nehirleridir; Qi bu kanallarla tüm organlara ulaşır.'}]},
  {id:'aura', parent:'insan-olusum', kind:'sub', hidden:true, host:'bdn', noLink:true, name:'Aura', kicker:'Bedensel', color:C.leaf, off:[0,0,0], r:1.25, ring:[],
