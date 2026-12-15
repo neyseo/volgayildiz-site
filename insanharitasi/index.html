@@ -230,7 +230,7 @@ body.focused #hsh{opacity:0;}
 @media (prefers-reduced-motion:reduce){#sound.on .bars i{animation:none;height:10px;}}
 
 /* odak sütunu: kutusuz, sahnenin içinde; her bilgi kendi küçük küresiyle */
-#holo{position:fixed;left:0;top:0;width:min(450px,calc(100vw - 24px));box-sizing:border-box;max-height:min(84vh,740px);display:flex;flex-direction:column;isolation:isolate;z-index:5;
+#holo{position:fixed;left:0;top:0;width:min(450px,calc(100vw - 24px));box-sizing:border-box;max-height:min(92vh,840px);display:flex;flex-direction:column;isolation:isolate;z-index:5;
   padding:26px 28px 24px;border-radius:24px;border:1px solid var(--cl,rgba(190,180,255,.35));
   background:linear-gradient(var(--cs,rgba(190,180,255,.12)),var(--cs,rgba(190,180,255,.12))),rgba(9,10,22,.8);box-shadow:0 18px 50px rgba(0,0,0,.35);
   color:var(--ink);pointer-events:auto;opacity:0;visibility:hidden;text-shadow:0 0 14px #05060d,0 0 5px #05060d,0 0 1px #05060d;
@@ -273,6 +273,10 @@ body.focused #hsh{opacity:0;}
 .kids button:hover i,.kids button:focus-visible i{transform:translateX(3px);}
 .kids button span{flex:1;}
 .kids button small{font-family:var(--mono);font-size:12px;color:var(--muted);}
+.kids.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.kids.chips button{width:auto;gap:7px;font-size:14.5px;padding:7px 14px 7px 12px;}
+.kids.chips button i{font-size:15px;}
+.kids.chips button small{display:none;}
 .h-foot{display:flex;gap:10px;padding:14px 2px 2px;}
 .h-foot button{flex:none;font:700 14px/1 var(--body);padding:10px 20px;border-radius:999px;cursor:pointer;border:1px solid var(--cl);background:transparent;color:var(--muted);text-shadow:none;transition:color .2s,border-color .2s,background .2s;}
 #backBtn{color:var(--ink);font-size:22px;font-weight:800;line-height:1;padding:8px 18px;}
@@ -1958,7 +1962,7 @@ function fillHolo(n){
   const kidsV=n.kind==='core'?[]:n.children.filter(c=>!c.hidden);
   const lkB=(n.links||[]).map(l=>{const c=BY[l.go]||BY[n.id];return `<button type="button" data-go="${l.go}" style="--kc:${hex(c.color)}"><i aria-hidden="true">→</i><span>${esc(l.label)}</span><small>${esc(l.note)}</small></button>`;}).join('')
     +kidsV.map(c=>`<button type="button" data-go="${c.id}" style="--kc:${hex(c.color)}"><i aria-hidden="true">→</i><span>${esc(c.title||c.name)}</span></button>`).join('');
-  if(lkB) h+=`<div class="sec"><h3>Bağlantılar</h3><div class="kids">`+lkB+'</div></div>';
+  if(lkB) h+=`<div class="sec"><h3>Bağlantılar</h3><div class="kids chips">`+lkB+'</div></div>';
   document.body.appendChild(listEl);
   holo.querySelectorAll('.row.lead').forEach(r=>r.remove());hBody.innerHTML=h;hBody.scrollTop=0;
   revealed=false;
