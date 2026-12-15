@@ -2459,7 +2459,7 @@ function tinla(id){
     tb.connect(cp);tb.connect(cv);cv.connect(wt);wt.connect(cp);AUDIO.tbus=tb;}
   const t0=ctx.currentTime,f=toneFor(id);
   while(VOICES.length>=6){const v=VOICES.shift();try{v.g.gain.cancelScheduledValues(t0);v.g.gain.setValueAtTime(v.g.gain.value,t0);v.g.gain.linearRampToValueAtTime(0,t0+3);v.os.forEach(o=>o.stop(t0+3.1));}catch(e){}}
-  const g=ctx.createGain(),ATK=2.2,DUR=28,PK=.11;
+  const g=ctx.createGain(),ATK=5.5,DUR=34,PK=.11;
   g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(PK,t0+ATK);
   g.gain.setTargetAtTime(0,t0+ATK,7);g.connect(AUDIO.tbus);
   const os=[];
