@@ -133,6 +133,8 @@ requestAnimationFrame(frame);
 async function startBreath(useMic){
   try{if(!vctx)newCtx();vctx.resume();}catch(e){}
   btns.innerHTML='';
+  const pol=document.permissionsPolicy||document.featurePolicy;
+  if(useMic&&pol&&pol.allowsFeature&&!pol.allowsFeature('microphone')){useMic=false;window.__mic='bu ortamda mikrofon yok';setTimeout(()=>{sub.textContent='Burada mikrofon kullanılamıyor; ışığın ritmini takip et.';},1600);}
   if(useMic){/* önce mikrofonu aç (en fazla 6 sn bekle), sonra ses motorunu yeniden kur ve başla */
     let st=null;window.__mic='izin bekleniyor';
     try{st=await Promise.race([navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}),new Promise(r=>setTimeout(()=>r(null),6000))]);}catch(e){st=null;window.__mic='hata: '+(e&&e.name);}
