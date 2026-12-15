@@ -2012,7 +2012,7 @@ function focus(id,quiet){
   const n=BY[id];if(!n)return;
   if(tour.on)stopTour();
   current=n;controls.autoRotate=false;
-  if(window.__chime&&!quiet)setTimeout(window.__chime,900);
+  if(window.__tone&&!quiet)window.__tone(id);
   listMode=n.ring.length?'scene':null;
   fillHolo(n);holo.classList.remove('on');void holo.offsetWidth;holo.classList.add('on');
   document.body.classList.add('focused');
@@ -2448,6 +2448,22 @@ function bell(freq,vol){
     o.connect(g);g.connect(AUDIO.bus);o.start(t0);o.stop(t0+7);
   });
 }
+/* Küre tınısı: 432 Hz pentatonik; azdan çoğa açılır, çok yavaş söner, birbirinin içine girer */
+const TONES=[216,243,270,324,360,432,486,540];const VOICES=[];
+function toneFor(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return TONES[h%TONES.length];}
+function tinla(id){
+  const ctx=AUDIO.ctx;if(!ctx||!AUDIO.on)return;const t0=ctx.currentTime,f=toneFor(id);
+  while(VOICES.length>=6){const v=VOICES.shift();try{v.g.gain.cancelScheduledValues(t0);v.g.gain.setValueAtTime(v.g.gain.value,t0);v.g.gain.linearRampToValueAtTime(0,t0+3);v.os.forEach(o=>o.stop(t0+3.1));}catch(e){}}
+  const g=ctx.createGain(),ATK=2.2,DUR=28,PK=.11;
+  g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(PK,t0+ATK);
+  g.gain.setTargetAtTime(0,t0+ATK,7);g.connect(AUDIO.bus);
+  const os=[];
+  [[1,-3,1],[1,3,1],[2,0,.28],[1.5,0,.12]].forEach(([m,dt,a])=>{
+    const o=ctx.createOscillator();o.type='sine';o.frequency.value=f*m;o.detune.value=dt;
+    const og=ctx.createGain();og.gain.value=a*.5;o.connect(og);og.connect(g);o.start(t0);o.stop(t0+DUR);os.push(o);});
+  const v={g,os};VOICES.push(v);setTimeout(()=>{const k=VOICES.indexOf(v);if(k>=0)VOICES.splice(k,1);},DUR*1000);
+}
+window.__tone=tinla;
 function chimeLoop(){if(!AUDIO.on)return;bell(BELLS[Math.floor(Math.random()*BELLS.length)],.05+Math.random()*.03);AUDIO.timer=setTimeout(chimeLoop,4500+Math.random()*6000);}
 (function(){const b=document.getElementById('fsBtn'),t=document.getElementById('fsTxt'),ico=document.getElementById('fsIco'),d=document,el=d.documentElement;
   const can=d.fullscreenEnabled||d.webkitFullscreenEnabled;if(!can)return;b.hidden=false;
