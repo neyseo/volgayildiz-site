@@ -29,13 +29,15 @@ button.ghost{border-color:rgba(243,238,230,.2);background:none;color:var(--mute)
 .dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,217,160,.5);transition:background .6s}
 .dots i.on{background:var(--warm);box-shadow:0 0 10px var(--warm)}
 .hide{opacity:0!important;pointer-events:none!important}
+.rst{right:calc(max(12px,env(safe-area-inset-right,0px)) + 58px)!important;font-size:18px!important}
 .snd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));padding:8px 12px;font-size:16px;background:none;border-color:rgba(243,238,230,.2);pointer-events:auto;z-index:5}
 </style>
 </head><body>
 
 <canvas id="c"></canvas>
 <div class="top">İNSAN HARİTASI</div>
-<button id="snd" class="snd" aria-label="Ses">🔊</button>
+<button id="rst" class="snd rst" aria-label="Baştan başla" title="Baştan başla">↻</button><button id="snd" class="snd" aria-label="Ses">🔊</button>
+<div id="dbg" style="position:fixed;left:10px;bottom:8px;font:11px/1.3 monospace;color:rgba(243,238,230,.45);z-index:5;pointer-events:none"></div>
 <div class="ui">
   <div class="dots" id="dots"></div>
   <div class="msg" id="msg">Karanlıkta tek bir ışık var.</div>
@@ -132,8 +134,9 @@ async function startBreath(useMic){
   try{if(!vctx)newCtx();vctx.resume();}catch(e){}
   btns.innerHTML='';
   if(useMic){/* önce mikrofonu aç (en fazla 6 sn bekle), sonra ses motorunu yeniden kur ve başla */
-    let st=null;
-    try{st=await Promise.race([navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}),new Promise(r=>setTimeout(()=>r(null),6000))]);}catch(e){st=null;}
+    let st=null;window.__mic='izin bekleniyor';
+    try{st=await Promise.race([navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}),new Promise(r=>setTimeout(()=>r(null),6000))]);}catch(e){st=null;window.__mic='hata: '+(e&&e.name);}
+    if(st)window.__mic='mikrofon geldi';else if(!window.__mic.startsWith('hata'))window.__mic='zaman aşımı';
     if(st){try{const ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaStreamSource(st);analyser=ac.createAnalyser();analyser.fftSize=1024;buf=new Float32Array(analyser.fftSize);src.connect(analyser);}catch(e){analyser=null;}
       try{if(vctx)vctx.close();}catch(e){}newCtx();}
     else analyser=null;}
@@ -160,6 +163,8 @@ function restart(){stopVoice();phase='intro';S.now.a=.35;S.kalp.tgt=0;S.zihin.tg
 
 function intro2(){say('Gözlerini kapat ve bir nefes al.','Üç sakin nefes yeter.',[['Mikrofonla',()=>startBreath(true)],['Mikrofonsuz',()=>startBreath(false),'ghost']]);}
 $('go').onclick=intro2;
+$('rst').onclick=()=>{stopVoice();phase='intro';S.now.a=.35;S.kalp.tgt=0;S.zihin.tgt=0;S.kalp.hot=S.zihin.hot=false;dots.innerHTML='';dots.classList.remove('hide');intro2();};
+const dbg=document.getElementById('dbg');setInterval(()=>{dbg.textContent='ses:'+(vctx?vctx.state:'-')+' · mik:'+(analyser?'açık':'kapalı')+' · '+(window.__mic||'');},500);
 </script>
 
 </body></html>
