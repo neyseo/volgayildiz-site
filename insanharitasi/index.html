@@ -1762,7 +1762,7 @@ const MARBLE={list:[]};
 const GLOW_SOFT=radialTex(128,[[0,'rgba(255,255,255,.7)'],[.38,'rgba(255,255,255,.42)'],[.5,'rgba(255,255,255,.2)'],[.65,'rgba(255,255,255,.08)'],[.82,'rgba(255,255,255,.02)'],[1,'rgba(255,255,255,0)']]);
 function makeMarble(id,mode){const n=BY[id],o=O[id];if(!n||!o)return;n.noSat=true;const col=new THREE.Color(n.vc||n.sc||n.color);
   const glass=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
-    uniforms:{c:{value:col},op:{value:.95},Ld:{value:new THREE.Vector3(0,1,0)},sh:{value:0},br:{value:id==='sevgi'?1.2:2.1}},
+    uniforms:{c:{value:col},op:{value:.95},Ld:{value:new THREE.Vector3(0,1,0)},sh:{value:0},br:{value:id==='sevgi'?1.26:2.1}},
     vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
     fragmentShader:`uniform vec3 c;uniform float op;uniform vec3 Ld;uniform float sh;uniform float br;varying vec3 vN;varying vec3 vV;
       void main(){vec3 N=normalize(vN),V=normalize(vV);float f=1.-max(dot(N,V),0.);float rim=pow(f,2.6);
@@ -1805,9 +1805,9 @@ function makeMarble(id,mode){const n=BY[id],o=O[id];if(!n||!o)return;n.noSat=tru
   const camFace=m=>{m.onBeforeRender=function(r,sc,cam){this.quaternion.copy(cam.quaternion);if(this.parent){const pq=new THREE.Quaternion();this.parent.getWorldQuaternion(pq);this.quaternion.premultiply(pq.invert());}};};
   if(mode==='sun'){ // Sevgi: şeffaf cam, nabız gibi atan güneş çekirdeği, kenarda sakin alevler
     stars.visible=false;deep.visible=false;
-    const body=new THREE.Sprite(new THREE.SpriteMaterial(additive({map:GLOW,color:0xff9a2e,opacity:.66})));body.scale.setScalar(2.3);body.renderOrder=1;inner.add(body);
-    const core=new THREE.Sprite(new THREE.SpriteMaterial(additive({map:GLOW,color:0xffd27a,opacity:.95})));core.scale.setScalar(1.1);core.renderOrder=2;inner.add(core);
-    const core2=new THREE.Sprite(new THREE.SpriteMaterial(additive({map:GLOW,color:0xfff3d6,opacity:.9})));core2.scale.setScalar(.38);core2.renderOrder=2;inner.add(core2);
+    const body=new THREE.Sprite(new THREE.SpriteMaterial(additive({map:GLOW,color:0xff861a,opacity:.69})));body.scale.setScalar(2.3);body.renderOrder=1;inner.add(body);
+    const core=new THREE.Sprite(new THREE.SpriteMaterial(additive({map:GLOW,color:0xffc45a,opacity:.97})));core.scale.setScalar(1.1);core.renderOrder=2;inner.add(core);
+    const core2=new THREE.Sprite(new THREE.SpriteMaterial(additive({map:GLOW,color:0xffe6b8,opacity:.92})));core2.scale.setScalar(.38);core2.renderOrder=2;inner.add(core2);
     const fm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:0},op:{value:.95}},
       vertexShader:'varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:`uniform float t;uniform float op;varying vec2 vU;
@@ -1820,8 +1820,8 @@ function makeMarble(id,mode){const n=BY[id],o=O[id];if(!n||!o)return;n.noSat=tru
     const fl=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),fm);fl.renderOrder=4;camFace(fl);o.mesh.add(fl);
     net={sun:{core,core2,fm}};}
   if(mode==='now'){ // Şu an: tamamen berrak; tek ışık noktası nefes alır, verişte ince halka yayılır
-    stars.visible=false;deep.visible=false;glass.uniforms.c.value=new THREE.Color(0xffc070);glass.uniforms.br.value=3.4;glass.userData.noSh=true;o.rings.forEach(r=>{r.o.visible=false;r.b=0;});
-    const core=new THREE.Sprite(new THREE.SpriteMaterial(additive({map:GLOW,color:0xfff6e6,opacity:1})));core.scale.setScalar(.5);core.renderOrder=2;inner.add(core);
+    stars.visible=false;deep.visible=false;glass.uniforms.c.value=new THREE.Color(0xffc070);glass.uniforms.br.value=2.7;glass.userData.noSh=true;o.rings.forEach(r=>{r.o.visible=false;r.b=0;});
+    const core=new THREE.Sprite(new THREE.SpriteMaterial(additive({map:GLOW,color:0xfff0d8,opacity:.8})));core.scale.setScalar(.5);core.renderOrder=2;inner.add(core);
     const rm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{R:{value:0},A:{value:0},op:{value:.95}},
       vertexShader:'varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'uniform float R;uniform float A;uniform float op;varying vec2 vU;void main(){float r=length(vU);float k=exp(-pow((r-R)*60.,2.))*A;gl_FragColor=vec4(vec3(1.,.97,.9)*k*op,k*op);}'});
@@ -1920,7 +1920,7 @@ NODES.forEach(n=>{const q=O[n.id];if(!q)return;q.sats.forEach(st=>{if(!st.mini)r
   st.mini.children[0].material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:c}},
     vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
     fragmentShader:'uniform vec3 c;varying vec3 vN;varying vec3 vV;void main(){float f=1.-max(dot(normalize(vN),normalize(vV)),0.);float a=min(1.,.6+.15*f+smoothstep(.55,1.,f)*.3);gl_FragColor=vec4(c*(.85+.5*f),a);}'});
-  st.mini.children[1].material.opacity=.55;});});window.__O=O;NODES.forEach(n=>{const q=O[n.id];if(!q||!q.halo)return;q.halo.material.map=GLOW_SOFT;q.halo.material.needsUpdate=true;q.hb*=.9*(n.id==='sevgi'?1:2.1);});O.sevgi.rings.forEach(r=>{r.o.visible=false;});makeMarble('simdi','now');makeMarble('bdn','earth');
+  st.mini.children[1].material.opacity=.55;});});window.__O=O;NODES.forEach(n=>{const q=O[n.id];if(!q||!q.halo)return;q.halo.material.map=GLOW_SOFT;q.halo.material.needsUpdate=true;q.hb*=.9*(n.id==='sevgi'?1.05:n.id==='simdi'?1.68:2.1);});O.sevgi.rings.forEach(r=>{r.o.visible=false;});makeMarble('simdi','now');makeMarble('bdn','earth');
 /* Temel Üçleme: renkli cam boncuklar */
 const TRIG=[];(function(){const n=BY.efv;if(!n||!n.triG)return;n.triG.children.forEach(m=>{if(!m.isMesh)return;const c=m.material.color.clone();
   m.material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:c},Ld:{value:new THREE.Vector3(0,1,0)},op:{value:1}},
