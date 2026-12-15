@@ -83,7 +83,7 @@ function sphere(o,scale,glow){
 
 function micRead(){if(!analyser)return 0;analyser.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length);}
 
-const IN=4,OUT=6,CY=IN+OUT;
+const IN=5,OUT=7,CY=IN+OUT;
 // --- ses: telefonun Türkçe kadın sesi, yavaş ve yumuşak ---
 let soundOn=true,voice=null;
 function pickVoice(){const v=(speechSynthesis.getVoices&&speechSynthesis.getVoices())||[];const tr=v.filter(x=>/^tr/i.test(x.lang));
@@ -125,6 +125,7 @@ function frame(ms){const t=ms/1000;cx.clearRect(0,0,W,H);
 requestAnimationFrame(frame);
 
 async function startBreath(useMic){
+  try{if(!vctx)vctx=new (window.AudioContext||window.webkitAudioContext)();vctx.resume();}catch(e){}
   if(useMic){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new (window.AudioContext||window.webkitAudioContext)();
       const src=ac.createMediaStreamSource(st);analyser=ac.createAnalyser();analyser.fftSize=1024;buf=new Float32Array(analyser.fftSize);src.connect(analyser);}
     catch(e){analyser=null;}}
