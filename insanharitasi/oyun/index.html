@@ -89,7 +89,8 @@ let soundOn=true,voice=null;
 function pickVoice(){const v=(speechSynthesis.getVoices&&speechSynthesis.getVoices())||[];const tr=v.filter(x=>/^tr/i.test(x.lang));
   const fem=/yelda|seda|filiz|emel|female|kadın|google türkçe/i;voice=tr.find(x=>fem.test(x.name))||tr[0]||null;}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
-function speak(txt,q){if(!soundOn||!txt||!('speechSynthesis' in window))return;if(!q)speechSynthesis.cancel();
+const USE_TTS=false;/* kadın robot sesi kapalı; yalnızca Can Seçkin kayıtları */
+function speak(txt,q){if(!USE_TTS||!soundOn||!txt||!('speechSynthesis' in window))return;if(!q)speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(txt);u.lang='tr-TR';if(voice)u.voice=voice;u.rate=.82;u.pitch=1.08;u.volume=.9;speechSynthesis.speak(u);}
 document.getElementById('snd').onclick=()=>{soundOn=!soundOn;document.getElementById('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn){speechSynthesis.cancel();stopVoice();}};
 /* Can Seçkin sesi (ElevenLabs): nefes cümleleri */
