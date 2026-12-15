@@ -23,6 +23,7 @@
 .row.nd.ndi{grid-template-columns:18px minmax(0,1fr)!important;}.row.ndi .orb{visibility:hidden!important;}
 #list.inpanel .it.hd:not(.dot):not(:first-child){margin-top:22px;}
 @media (min-width:761px){#holo.withlist{max-height:min(92vh,830px);}}
+@media (min-width:1000px){#holo.wide2{width:min(940px,calc(100vw - 48px));}#holo.wide2 .h-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start;}#holo.wide2 .h-body>.col{display:flex;flex-direction:column;gap:16px;min-width:0;}}
 </style>
 <style>
 /* Layout: full-bleed WebGL galaxy. Focused info lives inside the scene: short items orbit the sphere as written satellites, longer text floats in a hologram panel anchored to the sphere with a leader line. Single dark cosmic look by design. */
@@ -1475,10 +1476,10 @@ const NODES = [
  {id:'bes-element', parent:'bdn', kind:'sub', hidden:true, host:'bdn', noLink:true, name:'Beş Element', kicker:'Bedensel · Duygular', color:C.leaf, off:[0,0,0], r:1.9,
   ring:[{t:'Ağaç:',two:true,d:'Karaciğer – Safra kesesi\nÖfke / Kin ⇄ Şefkat / Anlayış',inline:true,tc:'#7DD68A'},{t:'Ateş:',two:true,d:'Kalp – İnce bağırsak\nAcelecilik ⇄ Neşe',inline:true,tc:'#FF7A6B'},{t:'Toprak:',two:true,d:'Dalak – Mide\nEndişe ⇄ Denge / Uyum',inline:true,tc:'#E8C36A'},{t:'Metal:',two:true,d:'Akciğer – Kalın bağırsak\nHüzün / Keder ⇄ Cesaret',inline:true,tc:'#D9DDE3'},{t:'Su:',two:true,d:'Böbrek – Mesane\nKorku / Dehşet ⇄ Dinginlik / Huzur',inline:true,tc:'#7FB8FF'}],
   panel:[{t:'quote', lead:true, top:true, nd:true, text:'Her element ve organın hem olumlu hem olumsuz bir duygusu vardır. Farkında olduğumuzda bu elementler bizi besler; farkında olmadığımızda ve olumsuz duygulara kapıldığımızda bizi yıpratır.'}]},
- {id:'zihin', parent:'simdi', kind:'trio', name:'Zihin', kicker:'İç Mekanizma · Kararı Uygulayan', color:C.amber, vc:0xe9b35f, pos:[10,-11.9,0], r:1.9, noLink:true,
+ {id:'zihin', wide:true, parent:'simdi', kind:'trio', name:'Zihin', kicker:'İç Mekanizma · Kararı Uygulayan', color:C.amber, vc:0xe9b35f, pos:[10,-11.9,0], r:1.9, noLink:true,
   panel:[{t:'quote', h:'Zihin > Enerji > Kan > Doku > Kemik', hb:true, text:'Zihin enerjiyi, enerji kanı, kan dokuyu, doku kemiği etkiler. Olumlu bir düşünce insanı kemiğe kadar iyileştirebilir; olumsuz bir düşünce ise zamanla kemiğe kadar hastalık yaratabilir.'},{t:'quote', h:'YYYY: Yargı Yok Yorum Yok', hb:true, text:'Zıtlıklar birbirini tamamlar; bu yüzden hiçbir şeyi yorumlamaya veya yargılamaya gerek yoktur. Yorum ve yargı, zaman kaybı olduğu kadar enerji de tüketir. Haklı olsak bile egomuzu şişirir; çoğu zaman negatif enerji taşır ve bu da bedenimize iyi gelmez.'},{t:'quote', h:'Zihnin nasıl?', hb:true, text:'[[Geçmişte misin?|gecmis]] Şüphede misin? Yargılıyor musun?'},{t:'quote', h:'Bakış Açısı', hb:true, text:'Her şeyin ve her olayın birden fazla açısı vardır. Herkes durduğu yerden görür ( ya da görmek istediğini görür ). Kendi doğrusunu görür, başkasının gördüğünü görmez. Bir adım yer değiştirmek bile bakışı değiştirir. Ne kadar çok açıdan bakarsan, bütünü o kadar algılayabilirsin.\nHerkesin doğrusu kendisine ve o doğru da zamanla değişebilir. Başkasını anlamak mümkün değildir; ancak kişi kendisini anlayabilir.'}],
   links:[{go:'secim', label:'Zihin & Seçimler', note:''}]},
- {id:'denge', parent:'simdi', kind:'trio', shape:'octa', noDot:true, cols:2, name:'Denge', kicker:'Dayanak Noktası', color:C.gold, vc:0xf4f1ea, pos:[0,-11.9,0], r:1.7, noLink:true,
+ {id:'denge', wide:true, parent:'simdi', kind:'trio', shape:'octa', noDot:true, cols:2, name:'Denge', kicker:'Dayanak Noktası', color:C.gold, vc:0xf4f1ea, pos:[0,-11.9,0], r:1.7, noLink:true,
   ring:[{t:'Eril & Dişil'},{t:'İyi & Kötü'},{t:'Gece & Gündüz'},{t:'Varlık & Yokluk'},{t:'Yapıcı & Yıkıcı'},{t:'Kalp & Zihin'}], ringTitle:'Zıtlıklar',
   panel:[
    {t:'quote', lead:true, top:true, h:'Sessiz Merkez: Alma ⇄ Verme', hb:true, text:'Güç, hareketin kendisinde değil, ortadaki sessiz merkezdedir. Her verme bir geri dönüşle dengelenir; bu akış bozulunca uyumsuzluk başlar.'},
@@ -1500,7 +1501,7 @@ const NODES = [
   panel:[{t:'quote', text:'Yiyecek ilk enerji kaynağı değildir; önce nefes ve Qi gelir.'},
    {t:'quote', text:'Yemekle birlikte sıvı tüketmek mide asidini azalttığından hazım süresi uzar; bu da bedenin daha çok enerji harcamasına sebep olur.'},
    {t:'quote', text:'Yemeği farkında ye; zihnin yemekte olduğunda beden daha kolay sindirir.'}]},
- {id:'ruh-nefes', parent:'ruh-ihtiyac', kind:'sub', hidden:true, host:'ruh-ihtiyac', noLink:true, name:'Nefes Pratikleri', kicker:'Bedensel', color:C.leaf, off:[0,0,0], r:1.25,
+ {id:'ruh-nefes', wide:true, parent:'ruh-ihtiyac', kind:'sub', hidden:true, host:'ruh-ihtiyac', noLink:true, name:'Nefes Pratikleri', kicker:'Bedensel', color:C.leaf, off:[0,0,0], r:1.25,
   ring:[{t:'İhtiyaca Göre Nefes',hd:true,dot:true,hdv:true},...[['Sıkıntıyı serbest bırakır','ağızdan uzun alıp vermek','#7FB8FF'],['Topraklanma ve beden bağlantısı','ağızdan O şeklinde alıp vermek','#7DE39A'],['Enerji artışı','ağızdan alıp vermek','#FFE066'],['Anında neşe','ağızdan alıp verirken ıslık çalmak','#FF6B6B']].map(([t,d,tc])=>({t:t+':',d,tc,inline:true,nd:true}))],
   panel:[
    {t:'quote', lead:true, top:true, nd:true, text:'Hayata nefes alarak geliriz, nefes vererek gideriz. Farkında aldığımız her nefeste kalbimiz ile zihnimiz uyumlanır.'},
@@ -1966,7 +1967,7 @@ function fillHolo(n){
   document.body.appendChild(listEl);
   holo.querySelectorAll('.row.lead').forEach(r=>r.remove());hBody.innerHTML=h;hBody.scrollTop=0;
   revealed=false;
-  listT=0;listEl.classList.remove('on','inpanel','inholo');holo.classList.remove('haslist','withlist');
+  listT=0;listEl.classList.remove('on','inpanel','inholo');holo.classList.remove('haslist','withlist');holo.classList.toggle('wide2',!!n.wide&&innerWidth>=1000);if(n.wide&&innerWidth>=1000)splitCols();
   listEl.style.setProperty('--c',hex(n.color));
   const N=n.ring.length,cols=n.cols||((N>12&&!n.oneCol)?2:1);listEl.classList.toggle('nw',!!n.oneCol);listEl.classList.toggle('nodot',!!n.noDot);
   listEl.style.gridTemplateRows=N?`repeat(${n.rows||Math.ceil(N/cols)},auto)`:'';
@@ -1980,9 +1981,15 @@ const pt=a=>a.map(([w,c])=>`<span style="color:${c}">${esc(w)}</span>`).join(' �
 const listEl=document.getElementById('list'),fanG=document.getElementById('fan');
 let slots=[],rowsEl=[],fanLines=[],listT=0,listMode=null,sceneR=60,sceneExt=75;
 function placeLead(){const P=listEl.parentNode;holo.querySelectorAll('.row.lead.top').forEach(r=>P.insertBefore(r,listEl));const L=[...holo.querySelectorAll('.row.lead:not(.top)')];if(!L.length)return;const split=listEl.classList.contains('nodot');let ref=listEl;L.forEach((r,k)=>{if(k===0||!split)P.insertBefore(r,listEl);else{P.insertBefore(r,ref.nextSibling);}ref=(k===0||!split)?listEl:r;});}
+function unCols(){hBody.querySelectorAll(':scope>.col').forEach(c=>{while(c.firstChild)hBody.insertBefore(c.firstChild,c);c.remove();});}
+function splitCols(){unCols();const ks=[...hBody.children];if(ks.length<2)return;
+  const hs=ks.map(k=>(k.offsetHeight||k.textContent.length*.6)+16),tot=hs.reduce((a,b)=>a+b,0);let acc=0,cut=ks.length;
+  for(let i=0;i<ks.length;i++){if(acc+hs[i]/2>tot/2){cut=Math.max(1,i);break;}acc+=hs[i];}
+  const c1=document.createElement('div'),c2=document.createElement('div');c1.className=c2.className='col';
+  ks.forEach((k,i)=>(i<cut?c1:c2).appendChild(k));hBody.appendChild(c1);hBody.appendChild(c2);}
 function updMore(){const m=hBody.scrollTop+hBody.clientHeight<hBody.scrollHeight-4;hBody.classList.toggle('more',m);holo.classList.toggle('hasmore',m);}
 hBody.addEventListener('scroll',updMore,{passive:true});setInterval(()=>{if(holo.classList.contains('on'))updMore();},400);
-function toPanel(){listMode='panel';listEl.classList.add('inpanel');hBody.prepend(listEl);placeLead();holo.classList.add('haslist');fanG.innerHTML='';fanLines=[];}
+function toPanel(){unCols();listMode='panel';listEl.classList.add('inpanel');hBody.prepend(listEl);placeLead();holo.classList.add('haslist');fanG.innerHTML='';fanLines=[];if(holo.classList.contains('wide2'))splitCols();}
 const threadsG=document.getElementById('threads');let threads=[],revealed=false,revealT=0;
 const RB=[];const _rbW=new THREE.Vector3(),_rbS={x:0,y:0,z:0};
 function rowBall(i){if(RB[i])return RB[i];const g=new THREE.Group();
