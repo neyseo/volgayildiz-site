@@ -112,7 +112,7 @@ function frame(ms){const t=ms/1000;cx.clearRect(0,0,W,H);
     breath=u<IN?Math.sin(u/IN*Math.PI/2):Math.cos((u-IN)/OUT*Math.PI/2);
     const ml=micRead();micLevel+= (Math.min(1,ml*18)-micLevel)*.15;
     scale=1+.55*breath+.25*micLevel;glow=1+breath*1.4+micLevel*2;S.now.a=.45+.55*breath;
-    const lab=u<IN?'Nefes al…':'Yavaşça ver…';if(sub.textContent!==lab&&!sub.classList.contains('hide')&&t>=t0){sub.textContent=lab;}
+    const lab=u<IN?'Nefes al…':'Yavaşça ver…';if(sub.textContent!==lab&&!sub.classList.contains('hide')&&t>=t0){sub.textContent=lab;if(msg.textContent&&!msg.classList.contains('hide')){msg.classList.add('hide');setTimeout(()=>{if(phase==='breath')msg.textContent='';},700);}}
     if(n>cycles){cycles=n;dots.children[n-1]&&dots.children[n-1].classList.add('on');if(n>=3)openNow(t);}
   }
   if(phase==='open'||phase==='choose'||phase==='end'){S.now.a=1;scale=1.15;glow=2;}
@@ -128,9 +128,9 @@ async function startBreath(useMic){
   if(useMic){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new (window.AudioContext||window.webkitAudioContext)();
       const src=ac.createMediaStreamSource(st);analyser=ac.createAnalyser();analyser.fftSize=1024;buf=new Float32Array(analyser.fftSize);src.connect(analyser);}
     catch(e){analyser=null;}}
-  dots.innerHTML='<i></i><i></i><i></i>';cycles=0;const LEAD=1.8;t0=performance.now()/1000+LEAD;phase='breath';
+  dots.innerHTML='<i></i><i></i><i></i>';cycles=0;const P2=1.7,LEAD=P2+3.3;t0=performance.now()/1000+LEAD;phase='breath';
   say('Gözlerini kapat.', 'Burundan uzun ve sessiz bir nefes al…');
-  playVoice([['p1',0],['p2',LEAD],['p3',LEAD+IN],['p4',LEAD+CY],['p5',LEAD+2*CY]]);
+  playVoice([['p1',0],['p2',P2],['p3',LEAD+IN],['p4',LEAD+CY],['p5',LEAD+2*CY]]);
   if(useMic&&!analyser)setTimeout(()=>{sub.textContent='Mikrofon açılamadı; ışığın ritmini takip et.';},1600);
 }
 
