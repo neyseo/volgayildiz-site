@@ -2452,11 +2452,16 @@ function bell(freq,vol){
 const TONES=[216,243,270,324,360,432,486,540];const VOICES=[];
 function toneFor(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return TONES[h%TONES.length];}
 function tinla(id){
-  const ctx=AUDIO.ctx;if(!ctx||!AUDIO.on)return;const t0=ctx.currentTime,f=toneFor(id);
+  try{if(!AUDIO.ctx)buildAudio();}catch(e){return;}
+  const ctx=AUDIO.ctx;if(!ctx)return;if(ctx.state!=='running'){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{});}
+  if(!AUDIO.tbus){const tb=ctx.createGain(),cp=ctx.createDynamicsCompressor();cp.threshold.value=-18;cp.ratio.value=3;cp.connect(ctx.destination);
+    const cv=ctx.createConvolver();cv.buffer=impulse(ctx,4.5,2.6);const wt=ctx.createGain();wt.gain.value=.45;
+    tb.connect(cp);tb.connect(cv);cv.connect(wt);wt.connect(cp);AUDIO.tbus=tb;}
+  const t0=ctx.currentTime,f=toneFor(id);
   while(VOICES.length>=6){const v=VOICES.shift();try{v.g.gain.cancelScheduledValues(t0);v.g.gain.setValueAtTime(v.g.gain.value,t0);v.g.gain.linearRampToValueAtTime(0,t0+3);v.os.forEach(o=>o.stop(t0+3.1));}catch(e){}}
   const g=ctx.createGain(),ATK=2.2,DUR=28,PK=.11;
   g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(PK,t0+ATK);
-  g.gain.setTargetAtTime(0,t0+ATK,7);g.connect(AUDIO.bus);
+  g.gain.setTargetAtTime(0,t0+ATK,7);g.connect(AUDIO.tbus);
   const os=[];
   [[1,-3,1],[1,3,1],[2,0,.28],[1.5,0,.12]].forEach(([m,dt,a])=>{
     const o=ctx.createOscillator();o.type='sine';o.frequency.value=f*m;o.detune.value=dt;
@@ -2479,7 +2484,7 @@ soundBtn.addEventListener('click',async()=>{
     AUDIO.on=!AUDIO.on;window.__soundOn=AUDIO.on;
     g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);
     if(AUDIO.on){await ctx.resume();g.linearRampToValueAtTime(.42,now+4);clearTimeout(AUDIO.timer);AUDIO.timer=setTimeout(chimeLoop,2500);}
-    else{g.linearRampToValueAtTime(0,now+1.5);clearTimeout(AUDIO.timer);setTimeout(()=>{if(!AUDIO.on)ctx.suspend();},1700);}
+    else{g.linearRampToValueAtTime(0,now+1.5);clearTimeout(AUDIO.timer);}
     soundBtn.classList.toggle('on',AUDIO.on);soundBtn.setAttribute('aria-pressed',AUDIO.on);soundTxt.textContent=AUDIO.on?'Sesi kapat':'Sesi aç';
   }catch(err){soundTxt.textContent='Ses açılamadı';}
 });
