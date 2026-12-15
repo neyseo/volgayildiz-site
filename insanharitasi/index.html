@@ -2008,6 +2008,15 @@ const narrow=()=>W<=760;
 const offset={x:0,y:0};
 function ringScale(){return narrow()?{sx:.78,sy:1.2}:{sx:1.15,sy:.88};}
 function flyTo(pos,target,dur){tween={fp:camera.position.clone(),tp:pos,ft:controls.target.clone(),tt:target,t0:performance.now(),dur:REDUCED?1:dur};}
+/* Tını haritası: yukarıdaki tiz, aşağıdaki pes (As above, so below) */
+const TONE_MAP={sevgi:720,ruh:648,zhn:540,gelecek:486,simdi:432,yaratim:432,gecmis:360,efv:324,zihin:270,secim:270,denge:243,kalp:216,bdn:135};
+const TSCALE=[135,162,180,216,243,270,324,360,432,486,540,648,720];
+window.__toneOf=function(id){
+  if(TONE_MAP[id])return TONE_MAP[id];
+  let n=BY[id],k=0;while(n&&!TONE_MAP[n.id]&&k<10){n=BY[n.host]||BY[n.parent];k++;}
+  const base=n&&TONE_MAP[n.id]?TONE_MAP[n.id]:432;let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;
+  const i=TSCALE.indexOf(base);return TSCALE[Math.max(0,Math.min(TSCALE.length-1,i+[-1,1][h%2]))];
+};
 function focus(id,quiet){
   const n=BY[id];if(!n)return;
   if(tour.on)stopTour();
@@ -2457,7 +2466,7 @@ function tinla(id){
   if(!AUDIO.tbus){const tb=ctx.createGain(),cp=ctx.createDynamicsCompressor();cp.threshold.value=-18;cp.ratio.value=3;cp.connect(ctx.destination);
     const cv=ctx.createConvolver();cv.buffer=impulse(ctx,4.5,2.6);const wt=ctx.createGain();wt.gain.value=.45;
     tb.connect(cp);tb.connect(cv);cv.connect(wt);wt.connect(cp);AUDIO.tbus=tb;}
-  const t0=ctx.currentTime,f=toneFor(id);
+  const t0=ctx.currentTime,f=window.__toneOf?window.__toneOf(id):toneFor(id);
   while(VOICES.length>=6){const v=VOICES.shift();try{v.g.gain.cancelScheduledValues(t0);v.g.gain.setValueAtTime(v.g.gain.value,t0);v.g.gain.linearRampToValueAtTime(0,t0+3);v.os.forEach(o=>o.stop(t0+3.1));}catch(e){}}
   const g=ctx.createGain(),ATK=5.5,DUR=34,PK=.11;
   g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(PK,t0+ATK);
