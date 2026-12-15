@@ -127,7 +127,7 @@ requestAnimationFrame(frame);
 async function startBreath(useMic){
   try{if(!vctx)vctx=new (window.AudioContext||window.webkitAudioContext)();vctx.resume();}catch(e){}
   if(useMic){try{navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{const ac=new (window.AudioContext||window.webkitAudioContext)();
-      const src=ac.createMediaStreamSource(st);analyser=ac.createAnalyser();analyser.fftSize=1024;buf=new Float32Array(analyser.fftSize);src.connect(analyser);}).catch(()=>{analyser=null;});}
+      const src=ac.createMediaStreamSource(st);analyser=ac.createAnalyser();analyser.fftSize=1024;buf=new Float32Array(analyser.fftSize);src.connect(analyser);try{if(vctx&&vctx.state!=='running')vctx.resume();}catch(e){}}).catch(()=>{analyser=null;});}
     catch(e){analyser=null;}}
   dots.innerHTML='<i></i><i></i><i></i>';cycles=0;const P2=1.7,LEAD=P2+3.3;t0=performance.now()/1000+LEAD;phase='breath';
   say('Gözlerini kapat.', 'Burundan uzun ve sessiz bir nefes al…');
