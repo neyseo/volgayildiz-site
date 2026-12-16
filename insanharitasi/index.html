@@ -274,6 +274,8 @@ body.focused #hsh{opacity:0;}
 .kids button:hover i,.kids button:focus-visible i{transform:translateX(3px);}
 .kids button span{flex:1;}
 .kids button small{font-family:var(--mono);font-size:12px;color:var(--muted);}
+#hBody .more{background:none;border:0;padding:0 2px;margin-left:2px;color:var(--c,#ffc07a);font:inherit;font-size:.9em;font-weight:700;cursor:pointer;opacity:.85;white-space:nowrap}
+#hBody .more:hover{opacity:1;text-decoration:underline}
 .kids.chips{display:flex;flex-wrap:wrap;gap:7px;}
 .kids.chips button{width:auto;gap:7px;font-size:14.5px;padding:7px 14px 7px 12px;}
 .kids.chips button i{font-size:15px;}
@@ -1410,6 +1412,9 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C = {gold:0xffd98f, violet:0xb994ff, teal:0x86d0cb, leaf:0x96d6a4, rose:0xff8aa5, sky:0xcfe6ff, amber:0xffc46b};
 const hex = n => '#'+n.toString(16).padStart(6,'0');
 const rgba = (n,a) => `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;
+/* Uzun metinlerde ilk cümle görünür, devamı ⌄ ile açılır (yalnızca geniş paneller) */
+function moreTxt(t,on){if(!on||t.length<=200)return fmt(t);const m=/^([\s\S]{40,}?(?:\.\s|\n))/.exec(t);if(!m||m[1].length>t.length-30)return fmt(t);
+  const a=m[1].replace(/\n$/,'').trimEnd(),b=t.slice(m[1].length).trim();return fmt(a)+`<span class="mr" hidden>${t[m[1].length-1]==='\n'?'<br>':' '}${fmt(b).replace(/\n/g,'<br>')}</span> <button type="button" class="more">devamı ⌄</button>`;}
 const fmt = s => esc(s).replace(/\{\{(#[0-9a-fA-F]{6})\|(.+?)\}\}/g,'<b style="color:$1">$2</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/YYYY/g,'<b>YYYY</b>').replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,'<button type="button" class="kw" data-go="$2">$1<i aria-hidden="true">→</i></button>');
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -1967,7 +1972,7 @@ function fillHolo(n){
     if(s.t==='quotes')s.items.forEach(q=>rows.push({text:q}));
     if(s.t==='question')rows.push({h:s.h,text:s.text,q:true});
   });
-  let h=rows.map((r,i)=>`<div class="row${r.q?' question':''}${r.lead?' lead':''}${r.top?' top':''}${r.nd?' nd':''}${r.ind?' ndi':''}" style="--d:${i*160}ms">${r.nd&&!r.ind?'':'<span class="orb"></span>'}<div class="txt">${r.h?`<h3${r.hb?' class="big"':''}>${/^YYYY/.test(r.h)?esc(r.h).replace(/Y/g,'<span style="color:var(--c)">Y</span>'):esc(r.h)}</h3>`:''}<p>${fmt(r.text)}</p></div></div>`).join('');
+  let h=rows.map((r,i)=>`<div class="row${r.q?' question':''}${r.lead?' lead':''}${r.top?' top':''}${r.nd?' nd':''}${r.ind?' ndi':''}" style="--d:${i*160}ms">${r.nd&&!r.ind?'':'<span class="orb"></span>'}<div class="txt">${r.h?`<h3${r.hb?' class="big"':''}>${/^YYYY/.test(r.h)?esc(r.h).replace(/Y/g,'<span style="color:var(--c)">Y</span>'):esc(r.h)}</h3>`:''}<p>${moreTxt(r.text,n.wide)}</p></div></div>`).join('');
   h=notes.map(t=>`<p class="note">${esc(t)}</p>`).join('')+h;
   if(n.triad) h+=`<div class="sec"><h3>Hayatın temel üçlemesi</h3><div class="kids">`+n.triad.map(id=>{const c=BY[id];return `<button type="button" data-go="${id}" style="--kc:${hex(c.color)}"><i aria-hidden="true">→</i><span>${esc(c.title||c.name)}</span></button>`;}).join('')+'</div></div>';
   const kidsV=n.kind==='core'?[]:n.children.filter(c=>!c.hidden);
@@ -1992,6 +1997,7 @@ const listEl=document.getElementById('list'),fanG=document.getElementById('fan')
 let slots=[],rowsEl=[],fanLines=[],listT=0,listMode=null,sceneR=60,sceneExt=75;
 function placeLead(){const P=listEl.parentNode;holo.querySelectorAll('.row.lead.top').forEach(r=>P.insertBefore(r,listEl));const L=[...holo.querySelectorAll('.row.lead:not(.top)')];if(!L.length)return;const split=listEl.classList.contains('nodot');let ref=listEl;L.forEach((r,k)=>{if(k===0||!split)P.insertBefore(r,listEl);else{P.insertBefore(r,ref.nextSibling);}ref=(k===0||!split)?listEl:r;});}
 function unCols(){hBody.querySelectorAll(':scope>.col').forEach(c=>{while(c.firstChild)hBody.insertBefore(c.firstChild,c);c.remove();});}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#hBody .more');if(!b)return;e.stopPropagation();const sp=b.previousElementSibling;if(!sp)return;const open=sp.hidden;sp.hidden=!open;b.textContent=open?'daha az ⌃':'devamı ⌄';if(typeof updMore==='function')updMore();},true);
 function splitCols(){unCols();const ks=[...hBody.children];if(ks.length<2)return;
   const hs=ks.map(k=>(k.offsetHeight||k.textContent.length*.6)+16),tot=hs.reduce((a,b)=>a+b,0);let acc=0,cut=ks.length;
   for(let i=0;i<ks.length;i++){if(acc+hs[i]/2>tot/2){cut=Math.max(1,i);break;}acc+=hs[i];}
