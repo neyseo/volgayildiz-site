@@ -1422,7 +1422,7 @@ const rgba = (n,a) => `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;
 const ORG_NOW=[[23,'Safra kesesi','Ağaç','#8BC5AD','Uykuda ol.'],[1,'Karaciğer','Ağaç','#30A675','Derin uyku; beden arınır.'],[3,'Akciğer','Metal','#B8B7B9','Sakin ve derin nefes al.'],[5,'Kalın bağırsak','Metal','#D5D6D2','Bir bardak ılık su iç.'],[7,'Mide','Toprak','#EDE0A0','Sıcak ve besleyici bir kahvaltı.'],[9,'Dalak','Toprak','#EBD465','Zihinsel işler için en verimli saat.'],[11,'Kalp','Ateş','#D33D43','Sevdiklerinle vakit geçir.'],[13,'İnce bağırsak','Ateş','#EA937C','Sindirime zaman tanı.'],[15,'Mesane','Su','#6DC1CE','Su iç.'],[17,'Böbrek','Su','#2C9ABD','Dinlenmeye geç.'],[19,'Perikard','Ateş','#D55F66','Gevşe.'],[21,'Üçlü Isıtıcı','Ateş','#DEAD9E','Ekranı kapat, uykuya hazırlan.']];
 function nowOrg(){const el=document.getElementById('nowOrg');if(!el||el.hidden)return;const d=new Date(),h=d.getHours(),m=d.getMinutes();
   const o=ORG_NOW[Math.floor(((h+1)%24)/2)],p=x=>String(x).padStart(2,'0');
-  el.innerHTML=`Şu an ${p(h)}:${p(m)} · <b style="color:${o[3]}">${o[1]}</b> saati · ${o[2]} · ${o[4]}<button type="button" data-go="organ-saati">Organ Saati →</button>`;}
+  el.innerHTML=`<b style="color:${o[3]}">${o[1]}</b> saati ( ${p(h)}:${p(m)} ) ${o[2]} elementi – ${o[4]}<button type="button" data-go="organ-saati">Organ Saati →</button>`;}
 setInterval(nowOrg,30000);
 function moreTxt(t,on){if(!on||t.length<=200)return fmt(t);const m=/^([\s\S]{40,}?(?:\.\s|\n))/.exec(t);if(!m||m[1].length>t.length-30)return fmt(t);
   const a=m[1].replace(/\n$/,'').trimEnd(),b=t.slice(m[1].length).trim();return fmt(a)+`<span class="mr" hidden>${t[m[1].length-1]==='\n'?'<br>':' '}${fmt(b).replace(/\n/g,'<br>')}</span> <button type="button" class="more">devamı ⌄</button>`;}
