@@ -212,6 +212,7 @@ body.focused #hsh{opacity:0;}
 /* tam ekran */
 #fsBtn{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;
   padding:8px 13px 8px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(10,11,26,.6);color:var(--ink);font:700 13px/1 var(--body);cursor:pointer;z-index:20;}
+#fsBtn[hidden]{display:none!important;}
 #fsBtn:hover{border-color:rgba(255,217,143,.5);}
 #fsBtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
 #fsBtn svg{width:14px;height:14px;flex:none;}
