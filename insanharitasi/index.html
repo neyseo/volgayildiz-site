@@ -2526,8 +2526,9 @@ function tinla(id){
 }
 window.__tone=tinla;
 function chimeLoop(){if(!AUDIO.on)return;bell(BELLS[Math.floor(Math.random()*BELLS.length)],.05+Math.random()*.03);AUDIO.timer=setTimeout(chimeLoop,4500+Math.random()*6000);}
+function isPhoneIOS(){const u=navigator.userAgent,t=navigator.maxTouchPoints||0,m=Math.min(screen.width,screen.height);return /iPhone|iPod/.test(u)||(/Macintosh|Mac OS X/.test(u)&&t>1&&m<600)||(/CriOS|FxiOS|EdgiOS/.test(u)&&m<600);}
 (function(){const b=document.getElementById('fsBtn'),t=document.getElementById('fsTxt'),ico=document.getElementById('fsIco'),d=document,el=d.documentElement;
-  const can=(d.fullscreenEnabled||d.webkitFullscreenEnabled)&&!/iPhone|iPod/.test(navigator.userAgent);if(!can)return;b.hidden=false;
+  const can=(d.fullscreenEnabled||d.webkitFullscreenEnabled)&&!isPhoneIOS();if(!can)return;b.hidden=false;
   const isFs=()=>!!(d.fullscreenElement||d.webkitFullscreenElement);
   const upd=()=>{const f=isFs();t.textContent=f?'Küçült':'Tam ekran';ico.setAttribute('d',f?'M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4':'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4');};
   b.addEventListener('click',()=>{try{const p=isFs()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(p&&p.catch)p.catch(()=>{b.hidden=true;});setTimeout(()=>{if(!isFs()&&!b.dataset.ok)b.hidden=true;},900);}catch(e){b.hidden=true;}});
