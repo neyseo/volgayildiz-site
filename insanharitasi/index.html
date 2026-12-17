@@ -274,6 +274,10 @@ body.focused #hsh{opacity:0;}
 .kids button:hover i,.kids button:focus-visible i{transform:translateX(3px);}
 .kids button span{flex:1;}
 .kids button small{font-family:var(--mono);font-size:12px;color:var(--muted);}
+#nowOrg{margin:6px 0 16px;font-size:15.5px;line-height:1.55;color:rgba(236,235,243,.78)}
+#nowOrg b{font-weight:800}
+#nowOrg button{background:none;border:0;padding:0;margin-left:4px;color:#ffc07a;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+#nowOrg button:hover{text-decoration:underline}
 #hBody .more{background:none;border:0;padding:0 2px;margin-left:2px;color:var(--c,#ffc07a);font:inherit;font-size:.9em;font-weight:700;cursor:pointer;opacity:.85;white-space:nowrap}
 #hBody .more:hover{opacity:1;text-decoration:underline}
 .kids.chips{display:flex;flex-wrap:wrap;gap:7px;}
@@ -339,6 +343,7 @@ body.focused #hsh{opacity:0;}
     <div class="crumbs" id="crumbs"></div>
     <p class="kicker" id="hKicker"></p>
     <h2 id="hTitle"></h2>
+    <div id="nowOrg" hidden></div>
   </div>
   <div class="h-body" id="hBody"></div>
   <div class="h-foot">
@@ -1413,6 +1418,12 @@ const C = {gold:0xffd98f, violet:0xb994ff, teal:0x86d0cb, leaf:0x96d6a4, rose:0x
 const hex = n => '#'+n.toString(16).padStart(6,'0');
 const rgba = (n,a) => `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;
 /* Uzun metinlerde ilk cümle görünür, devamı ⌄ ile açılır (yalnızca geniş paneller) */
+/* Şu an panelinde o saatin organı (Organ Saati) */
+const ORG_NOW=[[23,'Safra kesesi','Ağaç','#8BC5AD','Uykuda ol.'],[1,'Karaciğer','Ağaç','#30A675','Derin uyku; beden arınır.'],[3,'Akciğer','Metal','#B8B7B9','Sakin ve derin nefes al.'],[5,'Kalın bağırsak','Metal','#D5D6D2','Bir bardak ılık su iç.'],[7,'Mide','Toprak','#EDE0A0','Sıcak ve besleyici bir kahvaltı.'],[9,'Dalak','Toprak','#EBD465','Zihinsel işler için en verimli saat.'],[11,'Kalp','Ateş','#D33D43','Sevdiklerinle vakit geçir.'],[13,'İnce bağırsak','Ateş','#EA937C','Sindirime zaman tanı.'],[15,'Mesane','Su','#6DC1CE','Su iç.'],[17,'Böbrek','Su','#2C9ABD','Dinlenmeye geç.'],[19,'Perikard','Ateş','#D55F66','Gevşe.'],[21,'Üçlü Isıtıcı','Ateş','#DEAD9E','Ekranı kapat, uykuya hazırlan.']];
+function nowOrg(){const el=document.getElementById('nowOrg');if(!el||el.hidden)return;const d=new Date(),h=d.getHours(),m=d.getMinutes();
+  const o=ORG_NOW[Math.floor(((h+1)%24)/2)],p=x=>String(x).padStart(2,'0');
+  el.innerHTML=`Şu an ${p(h)}:${p(m)} · <b style="color:${o[3]}">${o[1]}</b> saati · ${o[2]} · ${o[4]}<button type="button" data-go="organ-saati">Organ Saati →</button>`;}
+setInterval(nowOrg,30000);
 function moreTxt(t,on){if(!on||t.length<=200)return fmt(t);const m=/^([\s\S]{40,}?(?:\.\s|\n))/.exec(t);if(!m||m[1].length>t.length-30)return fmt(t);
   const a=m[1].replace(/\n$/,'').trimEnd(),b=t.slice(m[1].length).trim();return fmt(a)+`<span class="mr" hidden>${t[m[1].length-1]==='\n'?'<br>':' '}${fmt(b).replace(/\n/g,'<br>')}</span> <button type="button" class="more">devamı ⌄</button>`;}
 const fmt = s => esc(s).replace(/\{\{(#[0-9a-fA-F]{6})\|(.+?)\}\}/g,'<b style="color:$1">$2</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/YYYY/g,'<b>YYYY</b>').replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,'<button type="button" class="kw" data-go="$2">$1<i aria-hidden="true">→</i></button>');
@@ -1969,7 +1980,7 @@ function fillHolo(n){
   holo.style.setProperty('--c',hex(n.color));holo.style.setProperty('--cs',rgba(n.color,.08));holo.style.setProperty('--cl',rgba(n.color,.45));
   lLine.setAttribute('stroke',hex(n.color));lDot.setAttribute('fill',hex(n.color));
   document.getElementById('hKicker').textContent=n.kicker;
-  document.getElementById('hTitle').textContent=n.title||n.name;holo.classList.toggle('noorb',!!n.noOrb);
+  document.getElementById('hTitle').textContent=n.title||n.name;{const no=document.getElementById('nowOrg');no.hidden=n.id!=='simdi';nowOrg();}holo.classList.toggle('noorb',!!n.noOrb);
   const path=[];let p=n;while(p){path.unshift(p);p=p.parent?BY[p.parent]:null;}
   document.getElementById('crumbs').innerHTML=path.length>1?path.map((x,i)=>i<path.length-1?`<button type="button" data-go="${x.id}">${esc(x.name)}</button><span>›</span>`:`<span style="opacity:1">${esc(x.name)}</span>`).join(''):'';
   const rows=[],notes=[];
