@@ -1715,6 +1715,7 @@ NODES.forEach(n=>{
   const dark=null;if(n.shape==='octa'){mesh.material=new THREE.MeshBasicMaterial({map:YY,transparent:true,opacity:.95,side:THREE.DoubleSide});mesh.scale.setScalar(n.r*1.25);}
   const halo=new THREE.Sprite(new THREE.SpriteMaterial(additive({map:GLOW,color:SC,opacity:n.kind==='core'?.75:.55})));
   halo.scale.setScalar(n.r*(n.kind==='core'?7:5));g.add(halo);
+  if(n.id==='denge'){halo.material.opacity=.85;halo.scale.setScalar(n.r*6);}
   const hit=new THREE.Mesh(lowGeo,new THREE.MeshBasicMaterial());hit.visible=false;hit.scale.setScalar(n.r*1.6);hit.userData.node=n;g.add(hit);if(!n.hidden)hitMeshes.push(hit);
   const rings=[];
   if(n.shape==='gate'){const t=new THREE.Mesh(new THREE.TorusGeometry(n.r*1.9,.07,10,80),new THREE.MeshBasicMaterial({color:n.color,transparent:true,opacity:.85}));g.add(t);rings.push({o:t,ax:'z',s:.25});}
