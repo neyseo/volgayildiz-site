@@ -2086,7 +2086,7 @@ function focus(id,quiet){
   let dist;
   if(listMode==='scene'){dist=n.r*(H/2)/(sceneR*TANH);}
   else{
-    const core=n.kind==='core',ext=n.kind==='hub'?9.5:core?13.5:n.r*2.6, ex=ext*sx+n.r*.2, ey=core?10:ext*sy;
+    const core=n.kind==='core';let ext=n.kind==='hub'?9.5:core?13.5:n.r*2.6;if(!core)n.children.forEach(c=>{if(!c.hidden)ext=Math.max(ext,n.P.distanceTo(c.P)+c.r*1.6);});const ex=ext*sx+n.r*.2, ey=core?10:ext*sy;
     if(narrow()){const fH=Math.max(.3,(H-ph-90)/H);dist=Math.max(ex/(TANH*aspect*.9),ey/(TANH*fH));}
     else{const fW=Math.max(.3,(W-pw-110)/W);dist=Math.max(ex/(TANH*aspect*fW),ey/(TANH*.78));}
     dist=Math.min(70,Math.max(dist,{core:30,hub:22,sub:6,trio:8.5}[n.kind]));
@@ -2394,7 +2394,8 @@ function loop(){
   // hologramı küreye bağla
   if(current){
     const n=current;toScreen(n.P,sA);
-    const ext=n.kind==='hub'?n.r*2.4:n.kind==='core'?12.8:(listMode==='scene'?n.r*((n.kind==='core'||n.hidden)?2.7:1.25):n.r*2.4);
+    let kidExt=n.r*2.4;if(n.kind==='hub')n.children.forEach(c=>{if(!c.hidden)kidExt=Math.max(kidExt,n.P.distanceTo(c.P)+c.r+5.5);});
+    const ext=n.kind==='hub'?kidExt:n.kind==='core'?12.8:(listMode==='scene'?n.r*((n.kind==='core'||n.hidden)?2.7:1.25):n.r*2.4);
     toScreen(tmp2.copy(n.P).addScaledVector(right,ext),sB);
     const extPx=Math.abs(sB.x-sA.x);
     let x,y,ax,ay;
