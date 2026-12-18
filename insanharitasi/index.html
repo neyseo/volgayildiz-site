@@ -1549,8 +1549,13 @@ const NODES = [
  {id:'beden-ihtiyac', parent:'bdn', kind:'sub', name:'İhtiyaçlar', title:'Bedenin Temel İhtiyaçları', kicker:'Bedensel Alan', color:C.leaf, sc:0x96d6a4, vc:0x8a6a50, noSat:true, off:[10.5,3,-3], r:1.25,
   rows:16,
   ring:[{t:'Besleyenler',hd:true},...['Su: Bedenin büyük kısmı sudur; kanda, kasta, hatta kemikte bile su vardır.','Tuz','Tahin','Spirulina','Zeytin','Shilajit','Zerdeçal, zencefil, keten tohumu, çekirdek','Sarımsak','Sert kabuklu yemişler','Bitkisel çaylar','Küçük balık','Maca tozu','Krill yağı','Probiyotik ( kefir, yoğurt, turşu )','Safran'].map(t=>({t})),
-   {t:'Arındıranlar',hd:true},...['İsveç şurubu','Chlorella','Karbonat','Limon / Misket limonu','Susam yağı ( ağız çalkalama )','Sirke','Bentonit kili','Acı kırmızı biber ( Cayenne )'].map(t=>({t}))],
-  panel:[{t:'quote', lead:true, top:true, nd:true, text:'Beden, doğadan aldıklarıyla hem beslenir hem arınır: Besleyenler bedene güç verir, arındıranlar biriken yükü temizler.'}]}
+   {t:'Arındıranlar',hd:true},...['İsveç şurubu','Chlorella','Karbonat','Limon / Misket limonu','Susam yağı ( ağız çalkalama )','Sirke','Bentonit kili','Acı kırmızı biber ( Cayenne )'].map(t=>t.startsWith('Susam yağı')?{t,go:'susam-yagi'}:{t})],
+  panel:[{t:'quote', lead:true, top:true, nd:true, text:'Beden, doğadan aldıklarıyla hem beslenir hem arınır: Besleyenler bedene güç verir, arındıranlar biriken yükü temizler.'}]},
+ {id:'susam-yagi', parent:'beden-ihtiyac', kind:'sub', hidden:true, host:'beden-ihtiyac', noLink:true, name:'Susam yağı', kicker:'Bedensel · İhtiyaçlar', color:C.leaf, off:[0,0,0], r:1.25, ring:[],
+  panel:[{t:'quote', nd:true, text:'Gece uyurken beden onarım yapar, hormonlar salgılanır ve beyin kendini temizler. Rüyalar da çoğunlukla bu sırada görülür.'},
+   {t:'quote', h:'Sabahki kötü tat', hb:true, text:'Gece tükürük azalır. Tükürük ağzı temizlediği için azalınca ağızdaki bakteriler çoğalır ve sabah ağızda kötü bir tat oluşur. Bazı insanlarda gece mide asidinin yukarı kaçması da bu tadı yapar.'},
+   {t:'quote', h:'Ayurveda\'ya göre', hb:true, text:'Gece biriken atıklar ( ama ) sabah dilde ve ağızda toplanır. Bu yüzden sabah, bir şey yiyip içmeden önce dil kazınır ve ağız susam yağıyla çalkalanır.'},
+   {t:'quote', h:'Nasıl', hb:true, text:'Sabah aç karnına bir yemek kaşığı susam yağını ağzında birkaç dakika gezdir, sonra tükür; yutma. Ardından ağzını suyla çalkala.'}]}
 ];
 NODES.forEach(n=>{if(n.sc)n.color=n.sc;});
 const BY={}; NODES.forEach(n=>BY[n.id]=n);
